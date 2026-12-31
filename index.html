@@ -6,10 +6,12 @@
 <title>Falisha Quinara | UI/UX Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,0..100;1,9..144,400..800,0..100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,0..100;1,9..144,400..800,0..100&family=Jersey+15&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
+document.documentElement.classList.add('app');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.WebGL2RenderingContext)document.documentElement.classList.add('room3d');
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 :root{
   --bg:#F5EDE1; --paper:#FBF7F0; --line:#E3D5C2;
@@ -32,9 +34,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .wrap{width:min(1180px,100% - 48px);margin-inline:auto}
 ::selection{background:var(--mustard);color:#2A1D15}
 
-/* progress */
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--olive),var(--mustard),var(--rust),var(--plum));z-index:60}
-
 /* NAV */
 nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,100% - 28px)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 20px;border-radius:999px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 30px -18px #2a1d1580}
@@ -51,18 +50,6 @@ nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width
 .status i{width:8px;height:8px;border-radius:50%;background:#8BC34A;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #8bc34a99}70%{box-shadow:0 0 0 8px #8bc34a00}100%{box-shadow:0 0 0 0 #8bc34a00}}
 
-/* STUDIO (opening): scroll distance = height minus one screen */
-.studio{position:relative}
-.room3d .studio{height:400svh}
-.stick{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:120px 0 84px}
-.room3d .stick{position:sticky;top:0;height:100svh;padding:100px 0 60px}
-#room{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s var(--ease)}
-.ready #room{opacity:1}
-html:not(.room3d) #room,html:not(.room3d) .login,html:not(.room3d) .skip,.room3d .still{display:none}
-.hero-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}
-.room3d .hero-in{pointer-events:none}
-.room3d .hero-in a,.room3d .hero-in button{pointer-events:auto}
-.still{width:100%;color:var(--ink)}
 .hello{display:inline-flex;text-wrap:balance;align-items:center;gap:10px;font-weight:600;color:var(--soft);margin-bottom:26px}
 .avatar{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--mustard),var(--rust));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:800}
 h1{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:clamp(2.9rem,min(7.4vw,13svh),7rem);line-height:.92;letter-spacing:-.035em}
@@ -76,19 +63,6 @@ h1 em{font-style:italic;font-weight:400}
 @keyframes fadein{to{opacity:1}}
 .hero-foot p{font-size:1.125rem;color:var(--soft)}
 .hero-foot p b{color:var(--ink)}
-.login{justify-self:center;width:min(300px,100%);padding:30px 26px 26px;border:2px dashed var(--soft);border-radius:26px;background:color-mix(in srgb,var(--bg) 82%,transparent);display:grid;gap:22px}
-.login .btn{justify-content:center}
-.wire{display:grid;gap:14px;justify-items:center}
-.wire i{display:block;border:2px solid var(--soft);border-radius:12px;width:100%;height:42px}
-.wire .w-logo{width:52px;height:52px;border-radius:50%}
-.wire .w-title{width:58%;height:12px;border:0;background:var(--line);border-radius:6px;margin-bottom:6px}
-.objs{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:28px 20px 0}
-.objs a,.skip{font-weight:700;font-size:.9375rem;text-decoration:none;padding:10px 18px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);transition:background .25s,color .25s,border-color .25s}
-.objs a:hover,.objs a.on,.skip:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.room3d .objs{position:absolute;inset:0;padding:0;display:block;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .4s var(--ease),visibility 0s .4s}
-.room3d .objs.open{visibility:visible;opacity:1;transition:opacity .4s var(--ease)}
-.room3d .objs a{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap}
-.skip{position:absolute;right:max(24px,calc((100% - 1180px)/2));bottom:26px;z-index:4}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;padding:16px 26px;border-radius:999px;transition:transform .3s var(--ease),background .3s,color .3s;will-change:transform}
 .btn.fill{background:var(--rust);color:#fff}
@@ -102,12 +76,6 @@ section{padding:110px 0}
 h2{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(2.3rem,5vw,4rem);letter-spacing:-.03em;line-height:1}
 .head p{color:var(--soft);max-width:46ch}
 
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
-.filters button{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:.9375rem;transition:all .3s var(--ease)}
-.filters button:hover{border-color:var(--ink)}
-.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-
-/* PROJECT */
 /* PROJECT: one full screen each, on its own colour */
 .project{--pb:var(--d);display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;min-height:100svh;padding:104px max(24px,calc((100% - 1180px)/2)) 72px;background:var(--pb);color:var(--ink);overflow:clip;transition:background .5s var(--ease)}
 [data-theme="night"] .project{--pb:var(--n)}
@@ -116,7 +84,6 @@ h2{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;f
 .project.dusk{--ink:#F3E7D8;--soft:#CDC3DA;--paper:#3D3658;--rust:#E0714E;--olive:#C3D48A}
 [data-theme="day"] .project.dusk{--soft:#CDC3DA;--olive:#C3D48A}
 .project .steps button.on b{background:#B4472A}
-.project.hide{display:none}
 .project>*{min-width:0}
 .project:nth-of-type(even) .demo{order:-1}
 .reveal{opacity:0;transform:translateY(40px)}
@@ -191,10 +158,6 @@ h3{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;f
 .bean::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;background:#E7C9A5;border-radius:2px;transform:translateX(-50%) rotate(8deg)}
 .ck .fld{background:#fff;border:1.5px solid #E7D7C6}
 .ck .cta{background:#5B3520;color:#FBF5EE}
-.ck .hero-cup{flex:1;border-radius:20px;background:radial-gradient(circle at 30% 30%,#E7C9A5,#C9A27E 60%,#8A5A3A);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:20px;font-weight:800;text-align:center;padding:14px}
-.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.rooms span{border-radius:8px;padding:7px 0;text-align:center;font-weight:700;font-size:10px;border:1.5px solid #E7D7C6;background:#fff;cursor:pointer}
-.rooms span.sel{background:#5B3520;color:#fff;border-color:#5B3520}
 .ck .card{background:#5B3520;color:#FBF5EE;border-radius:16px;padding:14px}
 .ck .card b{display:block;font-family:var(--serif);font-size:22px}
 .months{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
@@ -219,16 +182,8 @@ h3{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;f
 .lof .top b span{color:#F26B5B}
 .pill{padding:5px 11px;border-radius:8px;font-weight:700;font-size:10px}
 .coral{background:#F26B5B;color:#fff}.blue{background:#2F5BD3;color:#fff}
-.role{display:grid;grid-template-columns:1fr 1fr;background:#F1E3D0;border-radius:10px;padding:3px}
-.role span{text-align:center;padding:7px;border-radius:8px;font-weight:700;cursor:pointer;transition:all .25s}
-.role span.on{background:#3A2418;color:#FFF8EE}
 .lof .fld{background:#fff;border:1.5px solid #E6D3BC}
 .lof .cta{background:#2F5BD3;color:#fff}
-.lof-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;height:100%;align-items:center}
-.lof-art{height:100%;border-radius:14px;background:#2F5BD3;color:#FFF8EE;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
-.lof-art::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#F26B5B;top:-30px;right:-30px}
-.lof-art::after{content:"";position:absolute;width:80px;height:80px;border-radius:24px;background:#F3C55B;top:70px;right:60px;transform:rotate(20deg)}
-.lof-art b{font-family:var(--serif);font-size:22px;line-height:1.05;position:relative;z-index:1}
 .items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .item{background:#fff;border:1.5px solid #E6D3BC;border-radius:12px;padding:8px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s}
 .item:hover{transform:translateY(-3px);box-shadow:0 8px 14px -8px #3a241860}
@@ -396,20 +351,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:.875rem;co
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 @media (max-width:980px){
-  .nav-links{display:none}
   .project{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:96px 64px}
   .project:nth-of-type(even) .demo{order:0}
-  .hero-in{grid-template-columns:minmax(0,1fr);gap:28px}
-  .room3d .studio{height:300svh}
-  .room3d .objs{display:flex;align-content:flex-end;padding:0 16px 84px}
-  .room3d .objs a{position:static;transform:none!important}
-  .room3d .stick{justify-content:flex-start}
-  .room3d .hero-in{display:flex;flex-wrap:wrap;gap:12px}
-  .room3d .pitch,.room3d .hero-foot{display:contents}
-  .room3d .hello,.room3d h1,.room3d .hero-foot p{width:100%;margin:0 0 10px}
-  .room3d .hero-foot .btn{order:1;background:var(--bg);padding-inline:20px}
-  .login{width:auto;padding:0;border:0;background:none}
-  .wire{display:none}
   .ctas{justify-content:flex-start}
   .process{grid-template-columns:1fr 1fr}
   .remote{grid-template-columns:1fr;gap:36px}
@@ -421,115 +364,106 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .facts div{grid-template-columns:80px 1fr}
   .steps button span{display:none}
 }
-@media (max-height:720px){
-  .room3d .stick{padding:92px 0 24px}
-  .room3d .hello{margin-bottom:12px}
-  .room3d h1{font-size:clamp(2.6rem,11svh,5rem)}
-  .room3d .hero-foot{margin-top:16px;gap:16px}
-  .room3d .hero-foot p{font-size:1rem}
-  .room3d .login{gap:14px;padding-block:20px}
-}
-@media (max-height:720px) and (max-width:980px){
-  .room3d .hello{font-size:.875rem;margin-bottom:4px}
-  .room3d h1{font-size:2.6rem}
-  .room3d .login{padding:0}
-  .room3d .hero-in .btn{padding-block:13px}
-  .room3d .objs{padding-bottom:78px}
-}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
   .reveal,.project.reveal .info>*,.project.reveal .demo{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
 </style>
+<link rel="stylesheet" href="explore.css">
 </head>
 <body>
-<div class="progress" id="progress"></div>
-
 <nav aria-label="Main">
   <div class="nav-in">
-    <a href="#top" class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.2 2.6 3.6 3.4 6 3-1 2.4-.2 4.6 2 6-2.4.8-3.2 3-2.6 5.4-2.4-.8-4.4 0-5.4 2.2V22h-0V18.6c-1-2.2-3-3-5.4-2.2.6-2.4-.2-4.6-2.6-5.4 2.2-1.4 3-3.6 2-6 2.4.4 4.8-.4 6-3z" fill="var(--rust)"/></svg>Falisha</a>
-    <ul class="nav-links">
-      <li><a href="#work">Work</a></li>
+    <a href="#room" class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.2 2.6 3.6 3.4 6 3-1 2.4-.2 4.6 2 6-2.4.8-3.2 3-2.6 5.4-2.4-.8-4.4 0-5.4 2.2V22h-0V18.6c-1-2.2-3-3-5.4-2.2.6-2.4-.2-4.6-2.6-5.4 2.2-1.4 3-3.6 2-6 2.4.4 4.8-.4 6-3z" fill="var(--rust)"/></svg>Falisha</a>
+    <ul class="nav-links" id="links">
+      <li><a href="#room">Studio</a></li>
+      <li><a href="#shelf">Bookshelf</a></li>
+      <li><a href="#city">Evanthe city</a></li>
       <li><a href="#visual">Visual</a></li>
-      <li><a href="#process">Process</a></li>
-      <li><a href="#remote">Remote</a></li>
+      <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="right">
-      <button class="theme" id="theme" aria-label="Switch to night theme">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
+      <button class="theme" id="theme" aria-label="Switch to night theme"></button>
       <a href="#contact" class="status"><i></i><span>Open to remote internships</span></a>
+      <button class="theme menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
   </div>
 </nav>
 
-<header class="studio" id="top">
-  <div class="stick">
-    <canvas id="room" aria-hidden="true"></canvas>
-    <div class="wrap hero-in" id="intro">
-      <div class="pitch">
-        <div class="hello"><span class="avatar">F</span>Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
-        <h1>
-          <span class="ln"><span>I design the</span></span>
-          <span class="ln"><span>screens behind</span></span>
-          <span class="ln"><span><em>the login.</em></span></span>
-        </h1>
-        <div class="hero-foot">
-          <p>Most of my work lives behind a password, so you can't just visit it. <b>Below, every project opens up.</b> Log in, tap around, and see the screens real users see. Informatics student (class of 2025) at Universitas Brawijaya, Malang, Indonesia.</p>
-          <a class="btn line magnet" href="#contact">Get in touch</a>
-        </div>
-      </div>
-      <div class="login">
-        <div class="wire" aria-hidden="true"><i class="w-logo"></i><i class="w-title"></i><i class="w-field"></i><i class="w-field"></i></div>
-        <button class="btn fill" id="enter">Enter as guest</button>
-      </div>
-      <svg class="still" viewBox="0 0 600 420" role="img" aria-label="Line drawing of a studio desk with a phone, a monitor, a notebook, a lost and found box and a parking model" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M90 40h420v230H90zM90 40 30 10v350l60-90M510 40l60-30v350l-60-90M30 360h540"/>
-        <path d="M200 66h200v110H200zM300 66v110M200 121h200"/>
-        <g fill="var(--rust)" stroke="none"><path d="M352 92c10-14 20-14 28 0-8 14-18 14-28 0zM326 146c8-12 16-12 22 0-6 12-14 12-22 0zM232 88c8-12 16-12 22 0-6 12-14 12-22 0z"/></g>
-        <path fill="var(--paper)" d="M170 232h260l24 30H146zM160 262v74M440 262v74"/>
-        <path fill="var(--paper)" d="M262 168h84v54h-84zM304 222v14M288 238h32"/>
-        <path d="M274 184h36M274 196h58M274 208h46" stroke="var(--rust)"/>
-        <rect fill="var(--paper)" x="204" y="206" width="22" height="40" rx="4"/><path d="M182 230h16v14h-16zM182 233c-8 0-8 8 0 8"/>
-        <path fill="var(--paper)" d="m366 250 8-14 26 4 26-4 8 14-34 2zM400 240v12"/>
-        <path fill="var(--paper)" d="M70 296h66v42H70zM70 296l-12-14M136 296l12-14M88 296v-24M108 296l8-30"/>
-        <path fill="var(--paper)" d="M470 300h74l14 18H458zM466 318v34M550 318v34M482 306h12M504 306h12M526 306h12"/>
-      </svg>
-    </div>
-    <div class="objs" id="objs" role="navigation" aria-label="Projects in the studio">
-      <a href="#coffee-kos" data-obj="coffee-kos">Coffee Kos</a>
-      <a href="#lof-filkom" data-obj="lof-filkom">LOF-FILKOM</a>
-      <a href="#kkb-hub" data-obj="kkb-hub">KKB-HUB</a>
-      <a href="#parkirku" data-obj="parkirku">ParkirKu</a>
-      <a href="#ruang-uas" data-obj="ruang-uas">Ruang UAS</a>
-    </div>
-    <a class="skip" href="#work">Skip to work</a>
-  </div>
-</header>
-
 <main>
-<section id="work" style="padding-bottom:0">
-  <div class="wrap">
-    <div class="head">
-      <h2>Selected work</h2>
-      <p>Each demo is clickable. Press the buttons inside the screen, or jump between steps underneath. Demos play on their own until you touch them.</p>
+<section class="view studio" id="room" data-title="Studio">
+  <canvas id="room3d" aria-hidden="true"></canvas>
+  <div class="wrap hero-in" id="intro">
+    <div class="pitch">
+      <div class="hello"><span class="avatar">F</span>Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
+      <h1>
+        <span class="ln"><span>Look around,</span></span>
+        <span class="ln"><span>everything</span></span>
+        <span class="ln"><span><em>here opens.</em></span></span>
+      </h1>
+      <div class="hero-foot">
+        <p>This is my studio. Every object in it is something I designed or built: an app people pay their rent with, a Minecraft city you can walk through, tools for class and for Discord. <b>Pick one up and see what's inside.</b> Informatics student (class of 2025) at Universitas Brawijaya, Malang, Indonesia.</p>
+        <div class="row"><button class="btn fill" id="enter">Come in</button><a class="btn line" href="#shelf">Go to the bookshelf</a></div>
+      </div>
     </div>
-    <div class="filters" role="group" aria-label="Filter projects">
-      <button aria-pressed="true" data-f="all">All</button>
-      <button aria-pressed="false" data-f="live">Live products</button>
-      <button aria-pressed="false" data-f="team">Team projects</button>
-      <button aria-pressed="false" data-f="solo">Solo builds</button>
-    </div>
+    <svg class="still" viewBox="0 0 600 420" role="img" aria-label="Line drawing of a studio desk with a phone, a monitor, a notebook, a lost and found box and a parking model" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M90 40h420v230H90zM90 40 30 10v350l60-90M510 40l60-30v350l-60-90M30 360h540"/>
+      <path d="M200 66h200v110H200zM300 66v110M200 121h200"/>
+      <g fill="var(--rust)" stroke="none"><path d="M352 92c10-14 20-14 28 0-8 14-18 14-28 0zM326 146c8-12 16-12 22 0-6 12-14 12-22 0zM232 88c8-12 16-12 22 0-6 12-14 12-22 0z"/></g>
+      <path fill="var(--paper)" d="M170 232h260l24 30H146zM160 262v74M440 262v74"/>
+      <path fill="var(--paper)" d="M262 168h84v54h-84zM304 222v14M288 238h32"/>
+      <path d="M274 184h36M274 196h58M274 208h46" stroke="var(--rust)"/>
+      <rect fill="var(--paper)" x="204" y="206" width="22" height="40" rx="4"/><path d="M182 230h16v14h-16zM182 233c-8 0-8 8 0 8"/>
+      <path fill="var(--paper)" d="m366 250 8-14 26 4 26-4 8 14-34 2zM400 240v12"/>
+      <path fill="var(--paper)" d="M70 296h66v42H70zM70 296l-12-14M136 296l12-14M88 296v-24M108 296l8-30"/>
+      <path fill="var(--paper)" d="M470 300h74l14 18H458zM466 318v34M550 318v34M482 306h12M504 306h12M526 306h12"/>
+    </svg>
   </div>
+  <div class="objs" id="objs" role="navigation" aria-label="Things in the studio">
+    <a href="#shelf" data-obj="shelf">All projects</a>
+    <a href="#city" data-obj="city">City of Evanthe</a>
+    <a href="#evanthe" data-obj="evanthe">Evanthe mod</a>
+    <a href="#evanthe-site" data-obj="evanthe-site">Evanthe website</a>
+    <a href="#evanthe-panel" data-obj="evanthe-panel">Evanthe Panel</a>
+    <a href="#coffee-kos" data-obj="coffee-kos">Coffee Kos</a>
+    <a href="#kkb-hub" data-obj="kkb-hub">KKB-HUB</a>
+    <a href="#gold-signal" data-obj="gold-signal">Gold Signal</a>
+    <a href="#lof-filkom" data-obj="lof-filkom">LOF-FILKOM</a>
+    <a href="#parkirku" data-obj="parkirku">ParkirKu</a>
+    <a href="#ruang-uas" data-obj="ruang-uas">Ruang UAS</a>
+    <a href="#ketiban-proyek" data-obj="ketiban-proyek">Ketiban Proyek</a>
+    <a href="#visual" data-obj="visual">Visual design</a>
+    <a href="#about" data-obj="about">About me</a>
+    <a href="#contact" data-obj="contact">Write to me</a>
+    <button data-obj="lamp">Lamp</button>
+  </div>
+  <div class="chapter" id="chapter"><span></span><i><b></b></i><button>Skip</button></div>
+</section>
+
+<section class="view shelf" id="shelf" data-title="Bookshelf">
+  <h2 class="sr">Bookshelf</h2>
+  <div class="word" id="word" aria-hidden="true"></div>
+  <div class="cats" id="cats" role="group" aria-label="Jump to a kind of project"></div>
+  <div class="books" id="books"></div>
+  <button class="arrow prev" id="bprev" aria-label="Previous book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+  <button class="arrow next" id="bnext" aria-label="Next book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+  <div class="notes" id="notes"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+</section>
+
+<section class="view city" id="city" data-title="City of Evanthe">
+  <div class="pan" id="pan"><div class="scene" id="scene"></div></div>
+  <div class="place" id="place"></div>
+</section>
 
     <!-- COFFEE KOS -->
-    <article class="project reveal" id="coffee-kos" style="--d:#EAD9C4;--n:#2B1D13" data-cat="live solo">
+    <article class="view project reveal" id="coffee-kos" data-title="Coffee Kos" style="--d:#EAD9C4;--n:#2B1D13">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">Product design + build</span><span class="tag">Solo</span></div>
         <h3>Coffee Kos</h3>
-        <p class="lede">A women-only boarding house tracked rent through chat and memory. I designed and built an app where every tenant logs into their own room, sees which months are paid, and pays by QRIS that confirms itself, while the owner watches all ten rooms from one dashboard.</p>
+        <p class="lede">A women-only boarding house tracked rent through chat and memory. I designed and built an app where every tenant opens their own room, sees which months are paid, and pays by QRIS that confirms itself, while the owner watches all ten rooms from one dashboard.</p>
         <dl class="facts">
           <div><dt>Role</dt><dd>Sole designer and developer</dd></div>
           <div><dt>Designed</dt><dd>Coffee-bean identity, first-time tutorial, owner tools to reset a room when tenants change, installable app (PWA)</dd></div>
@@ -543,17 +477,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div class="phone proto">
             <div class="island"></div>
             <div class="viewport">
-              <div class="screen ck" data-name="Log in">
-                <div class="in">
-                  <div class="brand"><span class="bean"></span>Coffee Kos</div>
-                  <div class="hero-cup">Welcome home.<br>Pick your room.</div>
-                  <div><div class="lbl">Room</div>
-                    <div class="rooms" data-pick><span>1</span><span>2</span><span class="sel">3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
-                  </div>
-                  <div><div class="lbl">Password</div><div class="fld">••••••••</div></div>
-                  <button class="cta" data-go="1">Log in</button>
-                </div>
-              </div>
               <div class="screen ck" data-name="My room">
                 <div class="in">
                   <div class="brand"><span class="bean"></span>Hi, Kamar <span data-room>3</span></div>
@@ -565,7 +488,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
                   </div>
                   <div style="display:flex;gap:10px;font-size:10px;margin-top:2px"><span><i class="dot" style="background:#2E6630"></i>Paid</span><span><i class="dot" style="background:#D99A2B"></i>Due</span></div>
                   <div style="margin-top:auto"></div>
-                  <button class="cta" data-go="2">Pay December with QRIS</button>
+                  <button class="cta" data-go="1">Pay December with QRIS</button>
                 </div>
               </div>
               <div class="screen ck" data-name="Pay">
@@ -605,7 +528,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- LOF-FILKOM -->
-    <article class="project reveal" id="lof-filkom" style="--d:#F7E6D2;--n:#33201A" data-cat="team">
+    <article class="view project reveal" id="lof-filkom" data-title="LOF-FILKOM" style="--d:#F7E6D2;--n:#33201A">
       <div class="info">
         <div class="tags"><span class="tag">System analysis + UI design</span><span class="tag">Team of students</span><span class="tag">Figma</span></div>
         <h3>LOF-FILKOM</h3>
@@ -621,30 +544,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="stage" style="--glow:#F26B5B">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
-            <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 lof-filkom</span></div>
+            <div class="bbar"><i></i><i></i><i></i><span class="url">lof-filkom</span></div>
             <div class="viewport">
-              <div class="screen lof" data-name="Log in">
-                <div class="in"><div class="lof-split">
-                  <div class="lof-art"><b>Lost it at FILKOM?<br>It might be here.</b></div>
-                  <div style="display:flex;flex-direction:column;gap:10px">
-                    <div class="top"><b>LOF<span>-</span>FILKOM</b></div>
-                    <div class="role" data-role><span class="on">Student</span><span>Staff</span></div>
-                    <div><div class="lbl" data-rolelbl>Student ID (NIM)</div><div class="fld">2451500xxxxx</div></div>
-                    <div><div class="lbl">Password</div><div class="fld">••••••••</div></div>
-                    <button class="cta" data-go="1">Log in</button>
-                  </div>
-                </div></div>
-              </div>
               <div class="screen lof" data-name="Catalog">
                 <div class="in">
-                  <div class="top"><b>LOF<span>-</span>FILKOM</b><span class="pill coral" data-go="3" style="cursor:pointer">+ Report a find</span></div>
+                  <div class="top"><b>LOF<span>-</span>FILKOM</b><span class="pill coral" data-go="2" style="cursor:pointer">+ Report a find</span></div>
                   <div class="fld">🔍 Search found items…</div>
                   <div class="chips"><span class="on">All</span><span>Electronics</span><span>Keys</span><span>Cards</span><span>Bags</span></div>
                   <div class="items">
-                    <div class="item" data-go="2"><div class="thumb" style="background:#E3ECFF">🎧</div><b>Earbuds</b><small>Building F</small><span class="hidden-tag">🔒 2 details hidden</span></div>
-                    <div class="item" data-go="2"><div class="thumb" style="background:#FFE1DC">🔑</div><b>Keys</b><small>Canteen</small><span class="hidden-tag">🔒 1 detail hidden</span></div>
-                    <div class="item" data-go="2"><div class="thumb" style="background:#FFF0C9">💳</div><b>Student card</b><small>Library</small><span class="hidden-tag">🔒 Name hidden</span></div>
-                    <div class="item" data-go="2"><div class="thumb" style="background:#E2EDD7">🎒</div><b>Backpack</b><small>Hall G</small><span class="hidden-tag">🔒 3 details hidden</span></div>
+                    <div class="item" data-go="1"><div class="thumb" style="background:#E3ECFF">🎧</div><b>Earbuds</b><small>Building F</small><span class="hidden-tag">🔒 2 details hidden</span></div>
+                    <div class="item" data-go="1"><div class="thumb" style="background:#FFE1DC">🔑</div><b>Keys</b><small>Canteen</small><span class="hidden-tag">🔒 1 detail hidden</span></div>
+                    <div class="item" data-go="1"><div class="thumb" style="background:#FFF0C9">💳</div><b>Student card</b><small>Library</small><span class="hidden-tag">🔒 Name hidden</span></div>
+                    <div class="item" data-go="1"><div class="thumb" style="background:#E2EDD7">🎒</div><b>Backpack</b><small>Hall G</small><span class="hidden-tag">🔒 3 details hidden</span></div>
                   </div>
                 </div>
               </div>
@@ -686,7 +597,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- KKB-HUB -->
-    <article class="project reveal dusk" id="kkb-hub" style="--d:#2A2440;--n:#1E1932" data-cat="live solo">
+    <article class="view project reveal dusk" id="kkb-hub" data-title="KKB-HUB" style="--d:#2A2440;--n:#1E1932">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">Web app</span><span class="tag">Solo</span></div>
         <h3>KKB-HUB</h3>
@@ -701,19 +612,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="stage" style="--glow:#E5484D">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
-            <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 kkb-hub</span></div>
+            <div class="bbar"><i></i><i></i><i></i><span class="url">kkb-hub</span></div>
             <div class="viewport">
-              <div class="screen kkb" data-name="Log in">
-                <div class="in" style="align-items:center;justify-content:center">
-                  <div style="width:250px;display:flex;flex-direction:column;gap:10px">
-                    <div class="crest" style="justify-content:center;font-size:20px"><span class="cross"></span>KKB-HUB</div>
-                    <div style="text-align:center;font-size:10.5px;color:#8E94CC;margin-bottom:6px">Staff only. Your rank decides what you see.</div>
-                    <div><div class="lbl">Staff ID</div><div class="fld">KKB-0217</div></div>
-                    <div><div class="lbl">Password</div><div class="fld">••••••••</div></div>
-                    <button class="cta" data-go="1">Log in</button>
-                  </div>
-                </div>
-              </div>
               <div class="screen kkb" data-name="Duty">
                 <div class="kkb-app"><aside><div class="crest"><span class="cross"></span>KKB</div><div class="on">Duty</div><div>Inventory</div><div>Leave</div><div>Payroll</div><div class="me"><b>Dr. Arin</b>Doctor</div></aside>
                   <main>
@@ -757,7 +657,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- PARKIRKU -->
-    <article class="project reveal" id="parkirku" style="--d:#DDE6CF;--n:#1C2618" data-cat="live team">
+    <article class="view project reveal" id="parkirku" data-title="ParkirKu" style="--d:#DDE6CF;--n:#1C2618">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">UX research + prototype</span><span class="tag">Team of students</span></div>
         <h3>ParkirKu</h3>
@@ -821,7 +721,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- RUANG UAS -->
-    <article class="project reveal" id="ruang-uas" style="--d:#F1E1C8;--n:#2E2313" data-cat="solo">
+    <article class="view project reveal" id="ruang-uas" data-title="Ruang UAS" style="--d:#F1E1C8;--n:#2E2313">
       <div class="info">
         <div class="tags"><span class="tag">Personal tool</span><span class="tag">Learning UX</span><span class="tag">Solo</span></div>
         <h3>Ruang UAS</h3>
@@ -835,7 +735,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="stage" style="--glow:#D99A2B">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
-            <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 ruang-uas</span></div>
+            <div class="bbar"><i></i><i></i><i></i><span class="url">ruang-uas</span></div>
             <div class="viewport">
               <div class="screen ru" data-name="Summary">
                 <div class="ru-app"><aside><b>Ruang UAS</b><div class="on">Semester 3</div><div>Semester 4</div><div style="margin-top:10px;font-size:9.5px;opacity:.7">COURSES</div><div class="on">Computer Networks</div><div>Data Structures</div><div>Numerical Methods</div></aside>
@@ -874,9 +774,121 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="hint"><span class="bar"><i></i></span><span class="htxt">Auto-playing</span></div>
       </div>
     </article>
-</section>
 
-<section id="visual">
+    <!-- EVANTHE MOD -->
+    <article class="view project reveal dusk" id="evanthe" data-title="Evanthe mod" style="--d:#3A2A5C;--n:#241A3D">
+      <div class="info">
+        <div class="tags"><span class="tag live">Live</span><span class="tag">Minecraft mod</span><span class="tag">Java + Bedrock</span></div>
+        <h3>Evanthe mod</h3>
+        <p class="lede">The mod behind my Minecraft server. It adds skills that level up as you play, a wish system with animated weapon skins, daily quests, a weekly boss, pets, and a whole floating city. I designed the menus, modelled the weapons and wrote the game systems.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Game UI, 3D models and mod development</dd></div>
+          <div><dt>Inside</dt><dd>8 skills to level 100, 33 enchants, 55 achievements, 8 biomes, 350+ pieces of furniture</dd></div>
+          <div><dt>Stack</dt><dd>Java, Fabric, Blockbench</dd></div>
+        </dl>
+        <div class="row"><a class="btn fill" href="#city">Walk through the city</a><a class="btn line" href="#evanthe-site">See its website</a></div>
+      </div>
+      <div class="demo">
+        <div class="stage" style="--glow:#B48CFF">
+          <div class="fit" data-w="620" data-h="372">
+          <div class="game proto">
+            <div class="viewport">
+              <div class="screen" data-name="Skills"><img src="img/evanthe/ui-skills.webp" loading="lazy" alt="Skills menu: eight skills with level bars in a wooden frame"></div>
+              <div class="screen" data-name="Wish"><img src="img/evanthe/ui-gacha.webp" loading="lazy" alt="Starfall Wish menu with the Moon Duskfall scythe"></div>
+              <div class="screen moves" data-name="Weapons"><img src="img/evanthe/ult-2.webp" loading="lazy" alt="Duskfall scythe attack animation"><img src="img/evanthe/ult-3.webp" loading="lazy" alt="Duskfall scythe ultimate animation"><img src="img/evanthe/ult-4.webp" loading="lazy" alt="Duskfall scythe finishing move animation"></div>
+              <div class="screen" data-name="Battle Pass"><img src="img/evanthe/ui-pass.webp" loading="lazy" alt="Battle Pass menu, season Echo of the Warden"></div>
+              <div class="screen" data-name="Quests"><img src="img/evanthe/ui-daily.webp" loading="lazy" alt="Daily quests menu"></div>
+              <div class="screen" data-name="Pets"><img src="img/evanthe/ui-hamster.webp" loading="lazy" alt="Hamsters in a birch forest"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="steps"></div>
+        <div class="hint"><span class="bar"><i></i></span><span class="htxt">Auto-playing</span></div>
+      </div>
+    </article>
+
+    <!-- EVANTHE WEBSITE -->
+    <article class="view project reveal" id="evanthe-site" data-title="Evanthe website" style="--d:#F6DCE7;--n:#331B2A">
+      <div class="info">
+        <div class="tags"><span class="tag live">Live</span><span class="tag">Website</span><span class="tag">3 languages</span></div>
+        <h3>Evanthe website</h3>
+        <p class="lede">The front door of the server, in Malay, Indonesian and English. Players learn how to join, browse every piece of furniture and every skin with filters, look up recipes and top up.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Designer and developer</dd></div>
+          <div><dt>Designed</dt><dd>Pixel wordmark, furniture catalog with filters, skin catalog, step-by-step joining guide for Java and Bedrock</dd></div>
+          <div><dt>Stack</dt><dd>HTML, CSS, JavaScript, Supabase</dd></div>
+        </dl>
+        <a class="plink" href="https://evanthe.my.id" target="_blank" rel="noopener">Visit evanthe.my.id <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <div class="demo-live" data-src="https://evanthe.my.id/" data-url="evanthe.my.id" data-name="Evanthe website" style="--glow:#E77AAE" data-pages="Home|;Furniture|furniture.html;Skins|skins.html;Recipes|recipes.html"></div>
+    </article>
+
+    <!-- EVANTHE PANEL -->
+    <article class="view project reveal dusk" id="evanthe-panel" data-title="Evanthe Panel" style="--d:#2B2F55;--n:#1A1D38">
+      <div class="info">
+        <div class="tags"><span class="tag">Admin tool</span><span class="tag">Discord</span></div>
+        <h3>Evanthe Panel</h3>
+        <p class="lede">A control room for the server's Discord. It builds announcements like a poster: pick a colour, add text, images and buttons, see the result, send. The buttons can hand out roles or open a support ticket.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Designer and developer</dd></div>
+          <div><dt>Built</dt><dd>Message builder, role and ticket buttons, pinned and sticky messages</dd></div>
+          <div><dt>Stack</dt><dd>Supabase Edge Functions, Discord webhooks</dd></div>
+        </dl>
+        <a class="plink" href="https://github.com/ZiellMainn/evanthe-panel" target="_blank" rel="noopener">View code on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <div class="maker" id="maker">
+        <div class="mk-form">
+          <label>Title<input id="mkT" maxlength="40" value="Winter season is here"></label>
+          <label>Message<textarea id="mkB" maxlength="140" rows="3">Snow falls on the city tonight. Meet at the stage for hot chocolate.</textarea></label>
+          <div class="mk-row" id="mkC" role="group" aria-label="Stripe colour"></div>
+          <label class="mk-check"><input type="checkbox" id="mkR" checked> Add a "Get role" button</label>
+          <button class="btn fill" id="mkS">Send to #news</button>
+        </div>
+        <div class="mk-chat"><div class="mk-top"># news</div><div class="mk-log" id="mkL" aria-live="polite"></div><div class="mk-lbl">Preview</div><div id="mkP"></div></div>
+      </div>
+    </article>
+
+    <!-- GOLD SIGNAL -->
+    <article class="view project reveal dusk" id="gold-signal" data-title="Gold Signal" style="--d:#33290F;--n:#1E1808">
+      <div class="info">
+        <div class="tags"><span class="tag live">Live</span><span class="tag">Installable app</span></div>
+        <h3>Gold Signal</h3>
+        <p class="lede">A chart-reading app for gold prices. Instead of a wall of indicators it answers one question, "is there anything to do right now?", and lists which of its eight conditions are still missing. It is an analysis tool in Indonesian, not financial advice.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Designer and developer</dd></div>
+          <div><dt>Designed</dt><dd>One clear state at a time, plain-language checklist, in-app guide, six colour themes, phone and desktop layouts</dd></div>
+          <div><dt>Stack</dt><dd>JavaScript, live price feed, PWA</dd></div>
+        </dl>
+        <a class="plink" href="https://ziellmainn.github.io/gold-signal/" target="_blank" rel="noopener">Open Gold Signal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <div class="demo-live" data-src="https://ziellmainn.github.io/gold-signal/" data-url="gold-signal" data-name="Gold Signal" style="--glow:#D99A2B"></div>
+    </article>
+
+    <!-- KETIBAN PROYEK -->
+    <article class="view project reveal" id="ketiban-proyek" data-title="Ketiban Proyek" style="--d:#D9E4E1;--n:#17282A">
+      <div class="info">
+        <div class="tags"><span class="tag">Team tool</span><span class="tag">Hackathon 2026</span></div>
+        <h3>Ketiban Proyek</h3>
+        <p class="lede">My team for Martech Hackathon 2026 needed one place for "who does what". This board gives each role its own checklist, shows how far we are, and keeps chat and files next to the work. A tick on one phone shows up on everyone's.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Designer and developer</dd></div>
+          <div><dt>Built</dt><dd>Checklist per role, shared progress, links, chat with photos and documents</dd></div>
+          <div><dt>Stack</dt><dd>Supabase realtime, GitHub Pages</dd></div>
+        </dl>
+        <p class="aside">The real board belongs to the team, so this one is a sample you can tick.</p>
+      </div>
+      <div class="board" id="board">
+        <div class="bd-top"><b>Sample board</b><span id="bdN"></span></div><div class="bd-bar"><i id="bdB"></i></div>
+        <div class="bd-cols"><fieldset><legend>Design</legend><label><input type="checkbox" checked> User flow</label><label><input type="checkbox" checked> Key screens</label><label><input type="checkbox"> Clickable prototype</label></fieldset>
+        <fieldset><legend>Build</legend><label><input type="checkbox" checked> Database</label><label><input type="checkbox"> Landing page</label><label><input type="checkbox"> Test on phones</label></fieldset>
+        <fieldset><legend>Pitch</legend><label><input type="checkbox"> Problem slide</label><label><input type="checkbox"> Demo video</label><label><input type="checkbox"> Rehearsal</label></fieldset></div>
+        <p class="bd-done" id="bdD" role="status"></p>
+      </div>
+    </article>
+<div class="dock" id="dock" role="navigation" aria-label="Turn the page"></div>
+
+<section class="view page" id="visual" data-title="Visual design">
   <div class="wrap">
     <div class="head">
       <h2>Visual design</h2>
@@ -892,11 +904,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="gpanel g-merch" data-panel="merch" role="tabpanel"></div>
   </div>
 </section>
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Design preview"><button aria-label="Close preview">×</button><img alt=""></div>
 
-<section id="process" style="padding-top:40px">
+<section class="view page" id="about" data-title="About">
+<div class="block" id="process">
   <div class="wrap">
-    <div class="head"><h2>From brief to live</h2><p>The same four stages run through every project above, whether it's a class assignment or a product people pay through.</p></div>
+    <div class="head"><h2>From brief to live</h2><p>The same four stages run through every project here, whether it's a class assignment or a product people pay through.</p></div>
     <div class="process">
       <div class="pstep reveal" style="--c:var(--olive)"><h4>Understand</h4><p>Talk to the people who'll use it and write down the real problem in one sentence.</p><div class="ex">Coffee Kos: rent tracked in chat</div></div>
       <div class="pstep reveal" style="--c:var(--mustard)"><h4>Map</h4><p>Sitemaps, task analysis and data models before any pixels, so the flows hold up.</p><div class="ex">ParkirKu: sitemap and HTA</div></div>
@@ -904,9 +916,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="pstep reveal" style="--c:var(--plum)"><h4>Ship</h4><p>Build it, put it online, then fix what real users trip over.</p><div class="ex">KKB-HUB: live with Discord</div></div>
     </div>
   </div>
-</section>
+</div>
 
-<section id="remote">
+<div class="block" id="remote">
   <div class="wrap">
     <div class="remote reveal">
       <div>
@@ -920,9 +932,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </ul>
     </div>
   </div>
-</section>
+</div>
 
-<section id="tools" style="padding-top:20px">
+<div class="block" id="tools">
   <div class="marquee" aria-label="Tools I use: Figma, HTML, CSS, JavaScript, Bootstrap, Supabase, Firebase, Vercel, GitHub, Notion, Blender">
     <div class="track" aria-hidden="true">
       <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span>
@@ -930,9 +942,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
   </div>
   <div class="wrap"><p class="also"><b>Beyond class:</b> staff in the Business Department of HMDTIF (Informatics student association), treasurer of Business Festival (BUFEST) 2026, member of the Art and Media division at BIOS FILKOM, and committee member at BIONESCO.</p></div>
+</div>
 </section>
 
-<section id="contact" class="contact">
+<section class="view page contact" id="contact" data-title="Contact">
   <div class="wrap">
     <h2 class="reveal">Have a brief? Send it my way.</h2>
     <p>I'm looking for remote internships in UI/UX, front-end or social media design. Email is the fastest way to reach me.</p>
@@ -945,6 +958,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </section>
 </main>
 <footer><div class="wrap"><span>Falisha Quinara, Malang, Indonesia (GMT+7)</span><span>Designed and built by me</span></div></footer>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Design preview"><button aria-label="Close preview">×</button><img alt=""></div>
 <div class="copy-toast" id="toast" role="status">Email copied</div>
 
 <script>
@@ -959,13 +973,6 @@ const applyTheme=()=>{document.documentElement.dataset.theme=night?'night':'day'
 applyTheme();
 themeBtn.onclick=()=>{night=!night;applyTheme();try{localStorage.setItem('zt',night?'night':'day')}catch(e){}};
 
-/* progress + active nav */
-const prog=document.getElementById('progress');
-const navA=[...document.querySelectorAll('.nav-links a')];
-addEventListener('scroll',()=>{const h=document.documentElement;prog.style.transform=`scaleX(${h.scrollTop/(h.scrollHeight-h.clientHeight)})`;
-  let cur='';document.querySelectorAll('main section').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
-  navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
-
 /* reveal */
 const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("shown");ro.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(el.classList.contains('pstep')?(i%4)*90:0)+'ms';ro.observe(el)});
@@ -975,13 +982,8 @@ if(!RM&&matchMedia('(pointer:fine)').matches){document.querySelectorAll('.magnet
   b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});
   b.addEventListener('mouseleave',()=>b.style.transform='')})}
 
-/* filters */
-document.querySelectorAll('.filters button').forEach(btn=>btn.onclick=()=>{
-  document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===btn));
-  const f=btn.dataset.f;document.querySelectorAll('.project').forEach(p=>{const show=f==='all'||p.dataset.cat.includes(f);p.classList.toggle('hide',!show);if(show){p.classList.add("shown")}});fitAll()});
-
 /* scale frames */
-function fitAll(){document.querySelectorAll('.fit').forEach(f=>{const w=+f.dataset.w;const avail=f.parentElement.clientWidth-40;f.style.zoom=Math.min(1,avail/w)})}
+function fitAll(){document.querySelectorAll('.view.on .fit').forEach(f=>{const w=+f.dataset.w;const avail=f.parentElement.clientWidth-(innerWidth<560?4:40);f.style.zoom=Math.min(1,avail/w)})}
 addEventListener('resize',fitAll);fitAll();
 
 /* prototypes */
@@ -1001,7 +1003,6 @@ document.querySelectorAll('.demo').forEach(demo=>{
 });
 
 /* Coffee Kos details */
-document.querySelectorAll('[data-pick] span').forEach(s=>s.onclick=()=>{document.querySelectorAll('[data-pick] span').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');document.querySelectorAll('[data-room]').forEach(r=>r.textContent=s.textContent)});
 (function(){const q=document.getElementById('qr');let r='';const N=21;const seed=[...Array(N*N)].map((_,k)=>((k*7919)%13)<6);
  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#3B2416"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#3B2416"/>`;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(seed[y*N+x])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#3B2416"/>`}
@@ -1009,11 +1010,8 @@ document.querySelectorAll('[data-pick] span').forEach(s=>s.onclick=()=>{document
 const payBtn=document.querySelector('[data-pay]');
 payBtn.onclick=()=>{const q=document.getElementById('qr');if(q.querySelector('.paid'))return;
   const st=document.querySelector('[data-paystate]');st.textContent='Checking payment…';
-  setTimeout(()=>{q.insertAdjacentHTML('beforeend','<div class="paid pop"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3 3 7-7"/></svg>Paid! December is settled</div></div>');st.textContent='Receipt sent. Owner dashboard updated.';payBtn.textContent='See owner dashboard';payBtn.onclick=()=>payBtn.closest('.demo').querySelectorAll('.steps button')[3].click()},900)};
+  setTimeout(()=>{q.insertAdjacentHTML('beforeend','<div class="paid pop"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3 3 7-7"/></svg>Paid! December is settled</div></div>');st.textContent='Receipt sent. Owner dashboard updated.';payBtn.textContent='See owner dashboard';payBtn.onclick=()=>payBtn.closest('.demo').querySelectorAll('.steps button')[2].click()},900)};
 payBtn.closest('.screen').addEventListener('enter',()=>{const p=document.querySelector('#qr .paid');if(p&&!payBtn.dataset.keep){}});
-
-/* LOF role toggle */
-document.querySelectorAll('[data-role] span').forEach((s,k)=>s.onclick=()=>{document.querySelectorAll('[data-role] span').forEach(x=>x.classList.remove('on'));s.classList.add('on');document.querySelector('[data-rolelbl]').textContent=k?'Staff email':'Student ID (NIM)'});
 
 /* KKB clock */
 (function(){const b=document.querySelector('[data-clock]');let on=false,t0=0,iv;const tEl=document.querySelector('[data-timer]');
@@ -1066,26 +1064,7 @@ const GALLERY={
 /* copy email */
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
-/* studio opening: text and labels follow scroll here, the 3D room lives in studio.js */
-(function(){const root=document.documentElement,studio=document.getElementById('top'),intro=document.getElementById('intro'),objs=document.getElementById('objs');
- document.querySelectorAll('.objs a').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.dataset.obj);if(t.classList.contains('hide'))document.querySelector('.filters [data-f="all"]').click()}));
- if(!root.classList.contains('room3d'))return;
- const progress=()=>Math.min(1,Math.max(0,scrollY/(studio.offsetHeight-innerHeight)));
- const sync=()=>{if(!root.classList.contains('room3d'))return;const p=progress(),o=1-Math.min(1,Math.max(0,(p-.1)/.14));
-  intro.style.opacity=o;intro.style.visibility=o?'':'hidden';intro.style.transform=`translateY(${(o-1)*40}px)`;objs.classList.toggle('open',p>.78)};
- addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
- const fallback=()=>{if(!root.classList.contains('room3d'))return;const before=studio.offsetHeight,y=scrollY;root.classList.remove('room3d','ready');intro.removeAttribute('style');objs.querySelectorAll('a').forEach(a=>a.removeAttribute('style'));
-  const goal=location.hash.length>1&&document.getElementById(location.hash.slice(1));
-  if(goal&&goal!==studio&&y<before)goal.scrollIntoView({behavior:'instant'});else scrollTo({top:y>=before?y-before+studio.offsetHeight:0,behavior:'instant'})};
- let tour=0;const stop=()=>{cancelAnimationFrame(tour);tour=0};
- ['wheel','touchstart','keydown','pointerdown'].forEach(t=>addEventListener(t,stop,{passive:true}));
- document.getElementById('enter').onclick=e=>{const from=scrollY,to=studio.offsetHeight-innerHeight,t0=performance.now(),keyboard=e.detail===0;
-  const step=now=>{const t=Math.min(1,(now-t0)/2500),k=t<.5?2*t*t:1-(2-2*t)**2/2;scrollTo({top:from+(to-from)*k,behavior:'instant'});
-   if(t<1)tour=requestAnimationFrame(step);else if(keyboard)objs.querySelector('a').focus({preventScroll:true})};
-  stop();tour=requestAnimationFrame(step)};
- const slow=setTimeout(fallback,12000);
- import('./studio.js').then(m=>{if(!root.classList.contains('room3d'))return;m.start({progress,onLost:fallback});clearTimeout(slow);root.classList.add('ready')}).catch(e=>{clearTimeout(slow);console.warn('3D room unavailable, showing the drawing',e);fallback()});
-})();
 </script>
+<script src="explore.js"></script>
 </body>
 </html>
