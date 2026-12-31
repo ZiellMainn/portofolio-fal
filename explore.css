@@ -34,6 +34,14 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
 .hero-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center;padding:120px 0 40px}
 .room3d .hero-in{height:100%;grid-template-columns:minmax(0,560px);pointer-events:none;padding:96px 0 90px}
 .room3d .hero-in a,.room3d .hero-in button{pointer-events:auto}
+/* room to breathe: three lines of heading, buttons always clear of the bottom bar */
+@media (min-width:981px){
+  .room3d .hero-in{grid-template-columns:minmax(0,500px);padding:112px 0 104px}
+  .room3d h1{font-size:clamp(2.5rem,min(5.4vw,9.4svh),5.25rem);line-height:.98;white-space:nowrap}
+  .room3d .hello{margin-bottom:22px}
+  .room3d .hero-foot{margin-top:28px;gap:28px;max-width:460px}
+  .room3d .hero-foot p{font-size:1.0625rem;line-height:1.65}
+}
 .room3d .hero-in::before{content:"";position:absolute;z-index:-1;inset:0 38% 0 -50vw;background:linear-gradient(90deg,var(--sheet) 62%,transparent)}
 .room3d .hero-in .btn.line{background:var(--sheet)}
 .room3d .hero-in .btn.line:hover{background:var(--ink)}
@@ -215,6 +223,7 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
   .place h2{font-size:2rem}.place p{font-size:.9375rem}
   .page{padding-top:110px}
 }
+@media (min-width:1200px){.room3d .hello{white-space:nowrap}}
 @media (max-height:720px){
   .room3d .hero-in{padding:86px 0 70px}
   .room3d h1{font-size:clamp(2.5rem,10svh,5rem)}
