@@ -427,6 +427,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a href="#evanthe" data-obj="evanthe">Evanthe mod</a>
     <a href="#evanthe-site" data-obj="evanthe-site">Evanthe website</a>
     <a href="#evanthe-panel" data-obj="evanthe-panel">Evanthe Panel</a>
+    <a href="#models" data-obj="models">3D and motion</a>
     <a href="#coffee-kos" data-obj="coffee-kos">Coffee Kos</a>
     <a href="#kkb-hub" data-obj="kkb-hub">KKB-HUB</a>
     <a href="#gold-signal" data-obj="gold-signal">Gold Signal</a>
@@ -886,6 +887,33 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p class="bd-done" id="bdD" role="status"></p>
       </div>
     </article>
+
+    <!-- 3D AND MOTION -->
+    <article class="view project reveal dusk motion" id="models" data-title="3D and motion" style="--d:#33265A;--n:#1F1838">
+      <div class="info">
+        <div class="tags"><span class="tag">Blockbench</span><span class="tag">Blender</span></div>
+        <h3>3D and motion</h3>
+        <p class="lede">I model and animate for my Minecraft server in Blockbench, and build characters and film shots in Blender. These are the real models: turn them around and pick a move.</p>
+      </div>
+      <div class="stagebox">
+        <div class="mlist" id="mlist" role="group" aria-label="Pick a model"></div>
+        <div class="stage3d" id="stage3d"><canvas tabindex="0" role="img" aria-label="3D model. Drag or use the left and right arrow keys to turn it."></canvas>
+          <div class="mswaps" id="mswaps" role="group" aria-label="Fur colour"></div>
+          <div class="mzoom" id="mzoom"><button value=".8" aria-label="Zoom in">+</button><button value="1.25" aria-label="Zoom out">&minus;</button></div>
+        </div>
+        <div class="mrow"><button class="mplay" id="mplay" aria-label="Pause"></button><input type="range" id="mbar" min="0" max="1000" value="0" aria-label="Move through the animation"></div>
+        <div class="mclips" id="mclips" role="group" aria-label="Pick an animation"></div>
+        <p class="mnote" id="mnote" role="status">Loading the first model.</p>
+        <p class="moff">This browser cannot show the 3D models. The Blender work below still plays.</p>
+      </div>
+      <div class="msec"><h4>Characters, made in Blender</h4><p>A father and his daughter for a short film about growing up. Drag to turn them.</p>
+        <div class="turns">
+          <figure><div class="turn" style="background-image:url(img/motion/father.webp)" role="slider" tabindex="0" aria-label="Turn the father" aria-valuemin="0" aria-valuemax="345" aria-valuenow="0"></div><figcaption>The father</figcaption></figure>
+          <figure><div class="turn" style="background-image:url(img/motion/girl.webp)" role="slider" tabindex="0" aria-label="Turn the daughter" aria-valuemin="0" aria-valuemax="345" aria-valuenow="0"></div><figcaption>The daughter, and her whale</figcaption></figure>
+        </div></div>
+      <div class="msec"><h4>Shots from the Evanthe film</h4><p>One minute about friends growing old together. The scenes were filmed in game, and Blender carries you from one to the next. Shown here at half speed.</p>
+        <div class="films"><figure><video src="img/motion/rings.mp4" poster="img/motion/rings.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Clock rings: Time skips ahead"></video><figcaption><b>Clock rings</b>Time skips ahead</figcaption></figure><figure><video src="img/motion/ice.mp4" poster="img/motion/ice.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Ice: The memory cracks and falls away"></video><figcaption><b>Ice</b>The memory cracks and falls away</figcaption></figure><figure><video src="img/motion/eye.mp4" poster="img/motion/eye.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Through the eye: Into what someone else saw"></video><figcaption><b>Through the eye</b>Into what someone else saw</figcaption></figure><figure><video src="img/motion/logo.mp4" poster="img/motion/logo.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Title: Gold petals gather into the name"></video><figcaption><b>Title</b>Gold petals gather into the name</figcaption></figure></div></div>
+    </article>
 <div class="dock" id="dock" role="navigation" aria-label="Turn the page"></div>
 
 <section class="view page" id="visual" data-title="Visual design">
@@ -935,10 +963,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div>
 
 <div class="block" id="tools">
-  <div class="marquee" aria-label="Tools I use: Figma, HTML, CSS, JavaScript, Bootstrap, Supabase, Firebase, Vercel, GitHub, Notion, Blender">
+  <div class="marquee" aria-label="Tools I use: Figma, HTML, CSS, JavaScript, Bootstrap, Supabase, Firebase, Vercel, GitHub, Notion, Blender, Blockbench">
     <div class="track" aria-hidden="true">
-      <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span>
-      <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span>
+      <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span><span>Blockbench</span>
+      <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span><span>Blockbench</span>
     </div>
   </div>
   <div class="wrap"><p class="also"><b>Beyond class:</b> staff in the Business Department of HMDTIF (Informatics student association), treasurer of Business Festival (BUFEST) 2026, member of the Art and Media division at BIOS FILKOM, and committee member at BIONESCO.</p></div>

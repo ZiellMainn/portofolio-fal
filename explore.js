@@ -16,6 +16,9 @@ const BOOKS = [
     art: pixels(['..rr...rr..', '.rwrr.rrrr.', 'rwrrrrrrrrr', 'rrrrrrrrrrr', '.rrrrrrrrr.', '..rrrrrrr..', '...rrrrr...', '....rrr....', '.....r.....'], { r: '#B83E77', w: '#fff' }) },
   { id: 'evanthe-panel', cat: 'Minecraft', name: 'Evanthe Panel', sub: 'A voice for the server', c: '#39407A', i: '#E3E6FF', k: '#22274B', w: '#A9B2F5',
     art: pixels(['.....y.....', '.....y.....', '.wwwwwwwww.', '.wbbbbbbbw.', 'wwbybbbybww', 'wwbbbbbbbww', '.wbbyyybbw.', '.wbbbbbbbw.', '.wwwwwwwww.', '...ww.ww...'], { y: '#FFD98A', w: '#C5CCFF', b: '#1C2145' }) },
+  { id: 'models', cat: '3D', name: '3D and motion', sub: 'Turn it around, make it move', c: '#5B3FA0', i: '#F4E9FF', k: '#33265A', w: '#C9A5F0',
+    facts: [['Blockbench', 'Pets, weapons and 119 emotes, live in 3D'], ['Blender', 'Two characters and four film shots']], open: 'Open the stage',
+    art: art('<path d="M50 14 82 32v36L50 86 18 68V32zM18 32l32 18 32-18M50 50v36"/><path d="M8 50c0 26 84 26 84 0M86 44l6 6-9 4" stroke="#FFD98A"/>') },
   { id: 'coffee-kos', cat: 'Products', name: 'Coffee Kos', sub: 'Rent, without the chasing', c: '#6B3F26', i: '#F7E3CB', k: '#3A2417', w: '#D9A877',
     art: art('<path d="M22 46h46v20a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18zM68 50h6a9 9 0 0 1 0 18h-7M14 90h62"/><path d="M35 36c-5-7 5-9 0-17M47 36c-5-7 5-9 0-17M59 36c-5-7 5-9 0-17" stroke="#D99A2B"/>') },
   { id: 'kkb-hub', cat: 'Products', name: 'KKB-HUB', sub: 'One hub for a medical team', c: '#EDE6F2', i: '#2A2440', k: '#2A2440', w: '#EE8B8E',
@@ -31,7 +34,7 @@ const BOOKS = [
   { id: 'ketiban-proyek', cat: 'Campus', name: 'Ketiban Proyek', sub: 'Who does what, by when', c: '#2F6F69', i: '#EAF6F2', k: '#173A38', w: '#9FD0C6',
     art: art('<path d="M20 18h60v68H20zM38 12h24v12H38z"/><path d="m30 40 5 5 9-10M30 58l5 5 9-10"/><path d="M54 42h17M54 60h17M32 75h39"/>') }
 ];
-const WORD = { Minecraft: 'Blocks', Products: 'Products', Campus: 'Campus' };
+const WORD = { Minecraft: 'Blocks', '3D': '3D', Products: 'Products', Campus: 'Campus' };
 
 /* ---------- pages ---------- */
 const order = ['room', 'shelf', ...BOOKS.map(b => b.id), 'visual', 'about', 'contact'];
@@ -103,6 +106,7 @@ wall.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
 addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (now === 'shelf' && Math.abs(d) > 45 && !shelf.classList.contains('open')) { moved = true; turn(at + (d < 0 ? 1 : -1)); setTimeout(() => moved = false, 60); } });
 shelf.addEventListener('wheel', e => { if (shelf.classList.contains('open')) return; e.preventDefault(); const t = performance.now(), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (t < rest || Math.abs(d) < 12) return; rest = t + 420; turn(at + Math.sign(d)); }, { passive: false });
 addEventListener('resize', () => now === 'shelf' && place());
+showing.models = () => import('./models.js').catch(e => { console.warn('3D stage unavailable', e); $('.stagebox').classList.add('off'); });
 showing.shelf = () => { const i = BOOKS.findIndex(b => b.id === last); if (i >= 0) at = i; word = ''; turn(at); };
 let last = null; const remember = () => { const id = where().id; if (BOOKS.some(b => b.id === id)) last = id; };
 
