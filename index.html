@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,0..100;1,9..144,400..800,0..100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.WebGL2RenderingContext)document.documentElement.classList.add('room3d');
+</script>
 <style>
 :root{
   --bg:#F5EDE1; --paper:#FBF7F0; --line:#E3D5C2;
@@ -34,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 /* NAV */
 nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,100% - 28px)}
-.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 20px;border-radius:999px;background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 30px -18px #2a1d1580}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 20px;border-radius:999px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 30px -18px #2a1d1580}
 .logo{font-family:var(--serif);font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .logo svg{width:22px;height:22px}
 .nav-links{display:flex;gap:4px;list-style:none;align-items:center}
@@ -48,33 +51,50 @@ nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width
 .status i{width:8px;height:8px;border-radius:50%;background:#8BC34A;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #8bc34a99}70%{box-shadow:0 0 0 8px #8bc34a00}100%{box-shadow:0 0 0 0 #8bc34a00}}
 
-/* HERO */
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:130px 0 90px}
-#leaves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-in{position:relative;z-index:2}
-.hello{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--soft);margin-bottom:26px}
-.hello img,.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--mustard),var(--rust));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:800}
-h1{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:clamp(3rem,9vw,8.2rem);line-height:.92;letter-spacing:-.035em;max-width:11ch}
+/* STUDIO (opening): scroll distance = height minus one screen */
+.studio{position:relative}
+.room3d .studio{height:400svh}
+.stick{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:120px 0 84px}
+.room3d .stick{position:sticky;top:0;height:100svh;padding:100px 0 60px}
+#room{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s var(--ease)}
+.ready #room{opacity:1}
+html:not(.room3d) #room,html:not(.room3d) .login,html:not(.room3d) .skip,.room3d .still{display:none}
+.hero-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}
+.room3d .hero-in{pointer-events:none}
+.room3d .hero-in a,.room3d .hero-in button{pointer-events:auto}
+.still{width:100%;color:var(--ink)}
+.hello{display:inline-flex;text-wrap:balance;align-items:center;gap:10px;font-weight:600;color:var(--soft);margin-bottom:26px}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--mustard),var(--rust));display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:800}
+h1{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:clamp(2.9rem,min(7.4vw,13svh),7rem);line-height:.92;letter-spacing:-.035em}
 h1 .ln{display:block;overflow:hidden;padding-bottom:.24em;margin-bottom:-.18em}
 h1 .ln span{display:block;transform:translateY(135%);animation:rise 1s var(--ease) forwards}
 h1 .ln:nth-child(2) span{animation-delay:.12s}
 h1 .ln:nth-child(3) span{animation-delay:.24s}
 h1 em{font-style:italic;font-weight:400}
 @keyframes rise{to{transform:none}}
-.hero-foot{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:40px;align-items:end;margin-top:44px;opacity:0;animation:fadein 1s .6s var(--ease) forwards}
+.hero-foot{display:grid;justify-items:start;gap:26px;max-width:520px;margin-top:32px;opacity:0;animation:fadein 1s .6s var(--ease) forwards}
 @keyframes fadein{to{opacity:1}}
-.hero-foot p{font-size:1.1875rem;color:var(--soft)}
+.hero-foot p{font-size:1.125rem;color:var(--soft)}
 .hero-foot p b{color:var(--ink)}
+.login{justify-self:center;width:min(300px,100%);padding:30px 26px 26px;border:2px dashed var(--soft);border-radius:26px;background:color-mix(in srgb,var(--bg) 82%,transparent);display:grid;gap:22px}
+.login .btn{justify-content:center}
+.wire{display:grid;gap:14px;justify-items:center}
+.wire i{display:block;border:2px solid var(--soft);border-radius:12px;width:100%;height:42px}
+.wire .w-logo{width:52px;height:52px;border-radius:50%}
+.wire .w-title{width:58%;height:12px;border:0;background:var(--line);border-radius:6px;margin-bottom:6px}
+.objs{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:28px 20px 0}
+.objs a,.skip{font-weight:700;font-size:.9375rem;text-decoration:none;padding:10px 18px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);transition:background .25s,color .25s,border-color .25s}
+.objs a:hover,.objs a.on,.skip:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.room3d .objs{position:absolute;inset:0;padding:0;display:block;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .4s var(--ease),visibility 0s .4s}
+.room3d .objs.open{visibility:visible;opacity:1;transition:opacity .4s var(--ease)}
+.room3d .objs a{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap}
+.skip{position:absolute;right:max(24px,calc((100% - 1180px)/2));bottom:26px;z-index:4}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;padding:16px 26px;border-radius:999px;transition:transform .3s var(--ease),background .3s,color .3s;will-change:transform}
 .btn.fill{background:var(--rust);color:#fff}
 .btn.fill:hover{background:var(--plum)}
 .btn.line{border:1.5px solid var(--ink)}
 .btn.line:hover{background:var(--ink);color:var(--bg)}
-.scroll-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;font-size:.8125rem;font-weight:600;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll-hint i{width:22px;height:34px;border:1.5px solid var(--soft);border-radius:12px;position:relative}
-.scroll-hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:var(--rust);transform:translateX(-50%);animation:wheel 1.8s infinite}
-@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
 
 /* SECTION */
 section{padding:110px 0}
@@ -88,12 +108,28 @@ h2{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;f
 .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* PROJECT */
-.project{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:36px;padding:48px;margin-bottom:28px;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+/* PROJECT: one full screen each, on its own colour */
+.project{--pb:var(--d);display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;min-height:100svh;padding:104px max(24px,calc((100% - 1180px)/2)) 72px;background:var(--pb);color:var(--ink);overflow:clip;transition:background .5s var(--ease)}
+[data-theme="night"] .project{--pb:var(--n)}
+.project,[data-theme="night"] .project{--bg:color-mix(in srgb,var(--paper) 62%,var(--pb));--line:color-mix(in srgb,var(--ink) 18%,var(--pb))}
+[data-theme="day"] .project{--soft:#5A4637;--olive:#4A5528}
+.project.dusk{--ink:#F3E7D8;--soft:#CDC3DA;--paper:#3D3658;--rust:#E0714E;--olive:#C3D48A}
+[data-theme="day"] .project.dusk{--soft:#CDC3DA;--olive:#C3D48A}
+.project .steps button.on b{background:#B4472A}
 .project.hide{display:none}
 .project>*{min-width:0}
 .project:nth-of-type(even) .demo{order:-1}
 .reveal{opacity:0;transform:translateY(40px)}
 .reveal.shown{opacity:1;transform:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.project.reveal{opacity:1;transform:none;transition:background .5s var(--ease)}
+.project.reveal .info>*,.project.reveal .demo{opacity:0;transform:translateY(36px)}
+.project.reveal .demo{transform:translateY(90px)}
+.project.reveal.shown .info>*,.project.reveal.shown .demo{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.project.reveal.shown .demo{transition-duration:.9s,1.4s}
+.project.shown .info>:nth-child(2){transition-delay:.07s}
+.project.shown .info>:nth-child(3){transition-delay:.14s}
+.project.shown .info>:nth-child(4){transition-delay:.21s}
+.project.shown .info>:nth-child(5){transition-delay:.28s}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tag{font-size:.8125rem;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--bg);color:var(--soft)}
 .tag.live{background:#5E6B341f;color:var(--olive);display:inline-flex;align-items:center;gap:6px}
@@ -111,8 +147,8 @@ h3{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;f
 
 /* DEMO */
 .demo{display:flex;flex-direction:column;align-items:center;gap:18px}
-.stage{width:100%;border-radius:28px;padding:34px 20px;display:grid;place-items:center;position:relative;overflow:hidden}
-.stage::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;filter:blur(60px);opacity:.55;background:var(--glow,#D99A2B);top:50%;left:50%;transform:translate(-50%,-50%)}
+.stage{width:100%;padding:12px 0;display:grid;place-items:center;position:relative}
+.stage::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(60px);opacity:.55;background:var(--glow,#D99A2B);top:50%;left:50%;transform:translate(-50%,-50%)}
 .fit{position:relative}
 .phone{position:relative;width:272px;height:556px;border-radius:44px;background:#1a120d;padding:10px;box-shadow:0 30px 60px -25px #2a1d15aa,inset 0 0 0 2px #3b2a20}
 .phone .island{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:84px;height:24px;background:#000;border-radius:20px;z-index:5}
@@ -361,9 +397,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 @media (max-width:980px){
   .nav-links{display:none}
-  .project{grid-template-columns:minmax(0,1fr);padding:26px;gap:30px;border-radius:28px}
+  .project{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:96px 64px}
   .project:nth-of-type(even) .demo{order:0}
-  .hero-foot{grid-template-columns:1fr}
+  .hero-in{grid-template-columns:minmax(0,1fr);gap:28px}
+  .room3d .studio{height:300svh}
+  .room3d .objs{display:flex;align-content:flex-end;padding:0 16px 84px}
+  .room3d .objs a{position:static;transform:none!important}
+  .room3d .stick{justify-content:flex-start}
+  .room3d .hero-in{display:flex;flex-wrap:wrap;gap:12px}
+  .room3d .pitch,.room3d .hero-foot{display:contents}
+  .room3d .hello,.room3d h1,.room3d .hero-foot p{width:100%;margin:0 0 10px}
+  .room3d .hero-foot .btn{order:1;background:var(--bg);padding-inline:20px}
+  .login{width:auto;padding:0;border:0;background:none}
+  .wire{display:none}
   .ctas{justify-content:flex-start}
   .process{grid-template-columns:1fr 1fr}
   .remote{grid-template-columns:1fr;gap:36px}
@@ -375,9 +421,24 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .facts div{grid-template-columns:80px 1fr}
   .steps button span{display:none}
 }
+@media (max-height:720px){
+  .room3d .stick{padding:92px 0 24px}
+  .room3d .hello{margin-bottom:12px}
+  .room3d h1{font-size:clamp(2.6rem,11svh,5rem)}
+  .room3d .hero-foot{margin-top:16px;gap:16px}
+  .room3d .hero-foot p{font-size:1rem}
+  .room3d .login{gap:14px;padding-block:20px}
+}
+@media (max-height:720px) and (max-width:980px){
+  .room3d .hello{font-size:.875rem;margin-bottom:4px}
+  .room3d h1{font-size:2.6rem}
+  .room3d .login{padding:0}
+  .room3d .hero-in .btn{padding-block:13px}
+  .room3d .objs{padding-bottom:78px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
-  .reveal{opacity:1;transform:none}
+  .reveal,.project.reveal .info>*,.project.reveal .demo{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
 </style>
@@ -404,28 +465,52 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </nav>
 
-<header class="hero" id="top">
-  <canvas id="leaves" aria-hidden="true"></canvas>
-  <div class="wrap hero-in">
-    <div class="hello"><span class="avatar">F</span>Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
-    <h1>
-      <span class="ln"><span>I design the</span></span>
-      <span class="ln"><span>screens behind</span></span>
-      <span class="ln"><span><em>the login.</em></span></span>
-    </h1>
-    <div class="hero-foot">
-      <p>Most of my work lives behind a password, so you can't just visit it. <b>Below, every project opens up.</b> Log in, tap around, and see the screens real users see. Informatics student (class of 2025) at Universitas Brawijaya, Malang, Indonesia.</p>
-      <div class="ctas">
-        <a class="btn fill magnet" href="#work">Explore the work</a>
-        <a class="btn line magnet" href="#contact">Get in touch</a>
+<header class="studio" id="top">
+  <div class="stick">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <div class="wrap hero-in" id="intro">
+      <div class="pitch">
+        <div class="hello"><span class="avatar">F</span>Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
+        <h1>
+          <span class="ln"><span>I design the</span></span>
+          <span class="ln"><span>screens behind</span></span>
+          <span class="ln"><span><em>the login.</em></span></span>
+        </h1>
+        <div class="hero-foot">
+          <p>Most of my work lives behind a password, so you can't just visit it. <b>Below, every project opens up.</b> Log in, tap around, and see the screens real users see. Informatics student (class of 2025) at Universitas Brawijaya, Malang, Indonesia.</p>
+          <a class="btn line magnet" href="#contact">Get in touch</a>
+        </div>
       </div>
+      <div class="login">
+        <div class="wire" aria-hidden="true"><i class="w-logo"></i><i class="w-title"></i><i class="w-field"></i><i class="w-field"></i></div>
+        <button class="btn fill" id="enter">Enter as guest</button>
+      </div>
+      <svg class="still" viewBox="0 0 600 420" role="img" aria-label="Line drawing of a studio desk with a phone, a monitor, a notebook, a lost and found box and a parking model" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M90 40h420v230H90zM90 40 30 10v350l60-90M510 40l60-30v350l-60-90M30 360h540"/>
+        <path d="M200 66h200v110H200zM300 66v110M200 121h200"/>
+        <g fill="var(--rust)" stroke="none"><path d="M352 92c10-14 20-14 28 0-8 14-18 14-28 0zM326 146c8-12 16-12 22 0-6 12-14 12-22 0zM232 88c8-12 16-12 22 0-6 12-14 12-22 0z"/></g>
+        <path fill="var(--paper)" d="M170 232h260l24 30H146zM160 262v74M440 262v74"/>
+        <path fill="var(--paper)" d="M262 168h84v54h-84zM304 222v14M288 238h32"/>
+        <path d="M274 184h36M274 196h58M274 208h46" stroke="var(--rust)"/>
+        <rect fill="var(--paper)" x="204" y="206" width="22" height="40" rx="4"/><path d="M182 230h16v14h-16zM182 233c-8 0-8 8 0 8"/>
+        <path fill="var(--paper)" d="m366 250 8-14 26 4 26-4 8 14-34 2zM400 240v12"/>
+        <path fill="var(--paper)" d="M70 296h66v42H70zM70 296l-12-14M136 296l12-14M88 296v-24M108 296l8-30"/>
+        <path fill="var(--paper)" d="M470 300h74l14 18H458zM466 318v34M550 318v34M482 306h12M504 306h12M526 306h12"/>
+      </svg>
     </div>
+    <div class="objs" id="objs" role="navigation" aria-label="Projects in the studio">
+      <a href="#coffee-kos" data-obj="coffee-kos">Coffee Kos</a>
+      <a href="#lof-filkom" data-obj="lof-filkom">LOF-FILKOM</a>
+      <a href="#kkb-hub" data-obj="kkb-hub">KKB-HUB</a>
+      <a href="#parkirku" data-obj="parkirku">ParkirKu</a>
+      <a href="#ruang-uas" data-obj="ruang-uas">Ruang UAS</a>
+    </div>
+    <a class="skip" href="#work">Skip to work</a>
   </div>
-  <div class="scroll-hint" aria-hidden="true"><i></i>Scroll</div>
 </header>
 
 <main>
-<section id="work">
+<section id="work" style="padding-bottom:0">
   <div class="wrap">
     <div class="head">
       <h2>Selected work</h2>
@@ -437,9 +522,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <button aria-pressed="false" data-f="team">Team projects</button>
       <button aria-pressed="false" data-f="solo">Solo builds</button>
     </div>
+  </div>
 
     <!-- COFFEE KOS -->
-    <article class="project reveal" data-cat="live solo">
+    <article class="project reveal" id="coffee-kos" style="--d:#EAD9C4;--n:#2B1D13" data-cat="live solo">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">Product design + build</span><span class="tag">Solo</span></div>
         <h3>Coffee Kos</h3>
@@ -452,7 +538,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <a class="plink" href="https://coffeekos.my.id" target="_blank" rel="noopener">Visit coffeekos.my.id <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
       <div class="demo">
-        <div class="stage" style="--glow:#C9A27E;background:#EAD9C4">
+        <div class="stage" style="--glow:#C9A27E">
           <div class="fit" data-w="272" data-h="556">
           <div class="phone proto">
             <div class="island"></div>
@@ -519,7 +605,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- LOF-FILKOM -->
-    <article class="project reveal" data-cat="team">
+    <article class="project reveal" id="lof-filkom" style="--d:#F7E6D2;--n:#33201A" data-cat="team">
       <div class="info">
         <div class="tags"><span class="tag">System analysis + UI design</span><span class="tag">Team of students</span><span class="tag">Figma</span></div>
         <h3>LOF-FILKOM</h3>
@@ -532,7 +618,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <a class="plink" href="https://github.com/ZiellMainn/LOF-FILKOM" target="_blank" rel="noopener">View code on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
       <div class="demo">
-        <div class="stage" style="--glow:#F26B5B;background:#F7E6D2">
+        <div class="stage" style="--glow:#F26B5B">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
             <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 lof-filkom</span></div>
@@ -600,7 +686,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- KKB-HUB -->
-    <article class="project reveal" data-cat="live solo">
+    <article class="project reveal dusk" id="kkb-hub" style="--d:#2A2440;--n:#1E1932" data-cat="live solo">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">Web app</span><span class="tag">Solo</span></div>
         <h3>KKB-HUB</h3>
@@ -612,7 +698,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </dl>
       </div>
       <div class="demo">
-        <div class="stage" style="--glow:#E5484D;background:#2A2440">
+        <div class="stage" style="--glow:#E5484D">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
             <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 kkb-hub</span></div>
@@ -671,7 +757,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- PARKIRKU -->
-    <article class="project reveal" data-cat="live team">
+    <article class="project reveal" id="parkirku" style="--d:#DDE6CF;--n:#1C2618" data-cat="live team">
       <div class="info">
         <div class="tags"><span class="tag live">Live</span><span class="tag">UX research + prototype</span><span class="tag">Team of students</span></div>
         <h3>ParkirKu</h3>
@@ -684,7 +770,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <a class="plink" href="https://ziellmainn.github.io/filkom-parking-slot" target="_blank" rel="noopener">Try ParkirKu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
       <div class="demo">
-        <div class="stage" style="--glow:#7DB35C;background:#DDE6CF">
+        <div class="stage" style="--glow:#7DB35C">
           <div class="fit" data-w="272" data-h="556">
           <div class="phone proto">
             <div class="island"></div>
@@ -735,7 +821,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </article>
 
     <!-- RUANG UAS -->
-    <article class="project reveal" data-cat="solo">
+    <article class="project reveal" id="ruang-uas" style="--d:#F1E1C8;--n:#2E2313" data-cat="solo">
       <div class="info">
         <div class="tags"><span class="tag">Personal tool</span><span class="tag">Learning UX</span><span class="tag">Solo</span></div>
         <h3>Ruang UAS</h3>
@@ -746,7 +832,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </dl>
       </div>
       <div class="demo">
-        <div class="stage" style="--glow:#D99A2B;background:#F1E1C8">
+        <div class="stage" style="--glow:#D99A2B">
           <div class="fit" data-w="560" data-h="380">
           <div class="browser proto">
             <div class="bbar"><i></i><i></i><i></i><span class="url">🔒 ruang-uas</span></div>
@@ -788,10 +874,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="hint"><span class="bar"><i></i></span><span class="htxt">Auto-playing</span></div>
       </div>
     </article>
-  </div>
 </section>
 
-<section id="visual" style="padding-top:40px">
+<section id="visual">
   <div class="wrap">
     <div class="head">
       <h2>Visual design</h2>
@@ -981,25 +1066,26 @@ const GALLERY={
 /* copy email */
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
-/* falling leaves */
-(function(){const c=document.getElementById('leaves');const ctx=c.getContext('2d');let W,H,dpr,leaves=[],mx=-999,my=-999,run=true;
- const cols=['#B4472A','#D99A2B','#5E6B34','#6B2C35','#C9772F'];
- const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
- size();addEventListener('resize',size);
- const n=innerWidth<700?14:30;
- for(let k=0;k<n;k++)leaves.push({x:Math.random()*W,y:Math.random()*H-H,s:8+Math.random()*14,r:Math.random()*6,vr:(Math.random()-.5)*.03,vy:.4+Math.random()*.8,ph:Math.random()*6,col:cols[k%cols.length],t:k%2,vx:0});
- const hero=c.parentElement;hero.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});hero.addEventListener('pointerleave',()=>{mx=my=-999});
- new IntersectionObserver(es=>{run=es[0].isIntersecting;if(run)requestAnimationFrame(loop)}).observe(hero);
- function leaf(l){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.r);ctx.scale(1,Math.cos(l.ph*1.3)*.4+.75);ctx.fillStyle=l.col;ctx.globalAlpha=.85;ctx.beginPath();
-  if(l.t){const s=l.s;ctx.moveTo(0,-s);for(let a=0;a<5;a++){const ang=-Math.PI/2+a*Math.PI*2/5;const ang2=ang+Math.PI/5;ctx.lineTo(Math.cos(ang)*s,Math.sin(ang)*s);ctx.lineTo(Math.cos(ang2)*s*.45,Math.sin(ang2)*s*.45)}}
-  else{ctx.moveTo(0,-l.s);ctx.quadraticCurveTo(l.s*.75,0,0,l.s);ctx.quadraticCurveTo(-l.s*.75,0,0,-l.s)}
-  ctx.fill();ctx.strokeStyle='#00000030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-l.s*.8);ctx.lineTo(0,l.s*1.2);ctx.stroke();ctx.restore()}
- function loop(){if(!run)return;ctx.clearRect(0,0,W,H);
-  for(const l of leaves){l.ph+=.02;l.y+=l.vy;l.x+=Math.sin(l.ph)*.8+l.vx;l.r+=l.vr;l.vx*=.95;
-   const dx=l.x-mx,dy=l.y-my,d=Math.hypot(dx,dy);if(d<120){l.vx+=dx/d*1.4;l.y+=dy/d*1.2;l.vr+=.01}
-   if(l.y>H+30){l.y=-30;l.x=Math.random()*W}if(l.x<-40)l.x=W+30;if(l.x>W+40)l.x=-30;leaf(l)}
-  requestAnimationFrame(loop)}
- if(RM){for(const l of leaves){l.y=Math.random()*H;leaf(l)}}else requestAnimationFrame(loop)})();
+/* studio opening: text and labels follow scroll here, the 3D room lives in studio.js */
+(function(){const root=document.documentElement,studio=document.getElementById('top'),intro=document.getElementById('intro'),objs=document.getElementById('objs');
+ document.querySelectorAll('.objs a').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.dataset.obj);if(t.classList.contains('hide'))document.querySelector('.filters [data-f="all"]').click()}));
+ if(!root.classList.contains('room3d'))return;
+ const progress=()=>Math.min(1,Math.max(0,scrollY/(studio.offsetHeight-innerHeight)));
+ const sync=()=>{if(!root.classList.contains('room3d'))return;const p=progress(),o=1-Math.min(1,Math.max(0,(p-.1)/.14));
+  intro.style.opacity=o;intro.style.visibility=o?'':'hidden';intro.style.transform=`translateY(${(o-1)*40}px)`;objs.classList.toggle('open',p>.78)};
+ addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
+ const fallback=()=>{if(!root.classList.contains('room3d'))return;const before=studio.offsetHeight,y=scrollY;root.classList.remove('room3d','ready');intro.removeAttribute('style');objs.querySelectorAll('a').forEach(a=>a.removeAttribute('style'));
+  const goal=location.hash.length>1&&document.getElementById(location.hash.slice(1));
+  if(goal&&goal!==studio&&y<before)goal.scrollIntoView({behavior:'instant'});else scrollTo({top:y>=before?y-before+studio.offsetHeight:0,behavior:'instant'})};
+ let tour=0;const stop=()=>{cancelAnimationFrame(tour);tour=0};
+ ['wheel','touchstart','keydown','pointerdown'].forEach(t=>addEventListener(t,stop,{passive:true}));
+ document.getElementById('enter').onclick=e=>{const from=scrollY,to=studio.offsetHeight-innerHeight,t0=performance.now(),keyboard=e.detail===0;
+  const step=now=>{const t=Math.min(1,(now-t0)/2500),k=t<.5?2*t*t:1-(2-2*t)**2/2;scrollTo({top:from+(to-from)*k,behavior:'instant'});
+   if(t<1)tour=requestAnimationFrame(step);else if(keyboard)objs.querySelector('a').focus({preventScroll:true})};
+  stop();tour=requestAnimationFrame(step)};
+ const slow=setTimeout(fallback,12000);
+ import('./studio.js').then(m=>{if(!root.classList.contains('room3d'))return;m.start({progress,onLost:fallback});clearTimeout(slow);root.classList.add('ready')}).catch(e=>{clearTimeout(slow);console.warn('3D room unavailable, showing the drawing',e);fallback()});
+})();
 </script>
 </body>
 </html>
