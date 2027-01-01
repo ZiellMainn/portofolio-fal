@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,0..100;1,9..144,400..800,0..100&family=Jersey+15&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 document.documentElement.classList.add('app');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.WebGL2RenderingContext)document.documentElement.classList.add('room3d');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.WebGL2RenderingContext)document.documentElement.classList.add('room3d','busy');
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
@@ -420,6 +420,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <path fill="var(--paper)" d="M70 296h66v42H70zM70 296l-12-14M136 296l12-14M88 296v-24M108 296l8-30"/>
       <path fill="var(--paper)" d="M470 300h74l14 18H458zM466 318v34M550 318v34M482 306h12M504 306h12M526 306h12"/>
     </svg>
+  </div>
+  <div class="loading" id="loading">
+    <div class="hamster" aria-hidden="true"><div><img src="img/hamster-loading.webp" alt="" width="4096" height="1280" fetchpriority="high"></div></div>
+    <div class="seeds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p role="status">Unpacking the studio</p>
   </div>
   <div class="objs" id="objs" role="navigation" aria-label="Things in the studio">
     <a href="#shelf" data-obj="shelf">All projects</a>
