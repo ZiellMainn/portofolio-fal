@@ -89,7 +89,10 @@ function blueprint(px) {
   const t = new THREE.CanvasTexture(c); t.anisotropy = 16; return t;
 }
 
-export function start({ progress, onLost }) {
+export async function start({ progress, onLost, onStep }) {
+  /* built in short steps, so the loading animation keeps moving in between */
+  const beat = k => { onStep(k); return new Promise((ok, no) => setTimeout(() => document.documentElement.classList.contains('room3d') ? ok() : no(Error('The studio was closed while loading')), 12)); };
+  await beat(0);
   const canvas = document.getElementById('room3d'), stage = canvas.parentElement;
   const links = Object.fromEntries([...document.querySelectorAll('#objs>*')].map(a => [a.dataset.obj, a]));
   const small = matchMedia('(max-width:980px)'), lite = small.matches || matchMedia('(pointer:coarse)').matches;
@@ -141,6 +144,7 @@ export function start({ progress, onLost }) {
   const load = src => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const keep = new Set(), own = o => { keep.add(o); return o; };
 
+  await beat(0.05);
   /* ---------- the paper ---------- */
   const paperMat = new THREE.MeshStandardMaterial({ map: blueprint(lite ? 100 : 170), bumpMap: maps.plaster.bumpMap, bumpScale: 1.2, roughness: .95 });
   const PU = { uPaper: { value: new THREE.Color() }, uInk: { value: new THREE.Color() }, uRed: { value: new THREE.Color() } };
@@ -153,6 +157,7 @@ export function start({ progress, onLost }) {
   const pencil = group(deskTop, 5.4, -.02, 3.5); pencil.rotation.y = .5; add(pencil, cyl(.05, .05, 1.5, 6), C.mustard, 0, 0, 0, { r: [0, 0, Math.PI / 2], line: false }); add(pencil, cyl(.05, .008, .18, 6), C.linen, .84, 0, 0, { r: [0, 0, Math.PI / 2], line: false }); add(pencil, cyl(.05, .05, .1, 12), C.rust, -.8, 0, 0, { r: [0, 0, Math.PI / 2], line: false });
   for (const [x, z, r] of [[5.9, -3.1, .22], [6.3, -2.8, .15], [-4.9, 3.6, .17]]) add(deskTop, ball(r, 18, 12), C.black, x, -.09 + r * .4, z, { s: [1.2, .55, .9], line: false });
 
+  await beat(0.1);
   /* ---------- shell: walls lie on the drawing and hinge up ---------- */
   const U2 = { uMirror: { value: null }, uMirrorAt: { value: new THREE.Matrix4() }, uGloss: { value: lite ? 0 : 1 } };
   const floorMat = paint('#A9713F', 'wood', { bump: 1.2 }); floorMat.userData.uniforms = U2; floorMat.userData.key = 'floor';
@@ -181,6 +186,7 @@ export function start({ progress, onLost }) {
   const gobo = own(new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), 130)); gobo.castShadow = true; gobo.frustumCulled = false; scene.add(gobo);
   for (let i = 0; i < 130; i++) { const t = rnd(); dummy.position.set(4.6 - t * 4.6 + (rnd() - .5) * 1.5, 4.6 + rnd() * .5, -4.6 + t * 1.7 + (rnd() - .5) * 1.2); dummy.rotation.set(-1.2 + rnd() * .6, rnd(), rnd() * 6); dummy.scale.setScalar(2.4 + rnd() * 2); dummy.updateMatrix(); gobo.setMatrixAt(i, dummy.matrix); }
 
+  await beat(0.15);
   /* ---------- furniture ---------- */
   const room = group(scene), DY = .82, things = {};
   const thing = (id, x, y, z) => { const g = group(room, x, y, z); g.userData = { id, y, lift: 0 }; things[id] = g; return g; };
@@ -203,6 +209,7 @@ export function start({ progress, onLost }) {
   const glow = paint('#FFE2B4', null, { emissive: '#FFA14A', emissiveIntensity: 1 }, .6);
   const pendant = own(group(scene, 0, 0, .4)); add(pendant, cyl(.008, .008, 1.1, 6), C.black, 0, 3.5, 0, { line: false }); add(pendant, ball(.26), glow, 0, 2.95, 0, { line: false, s: [1.15, .85, 1.15], cast: false }); for (let i = -2; i < 3; i++) add(pendant, new THREE.TorusGeometry(Math.sqrt(1 - (i * .3) ** 2) * .3, .005, 5, 32), C.dark, 0, 2.95 + i * .066, 0, { r: [Math.PI / 2, 0, 0], line: false, cast: false });
 
+  await beat(0.2);
   /* ---------- the things you can open ---------- */
   const lamp = thing('lamp', 1.45, DY, -1.88); add(lamp, cyl(.12, .13, .03), C.metal, 0, .015, 0); add(lamp, cyl(.014, .014, .5, 8), C.metal, 0, .27, 0, { line: false }); add(lamp, cyl(.09, .2, .2, 28), glow, 0, .57, 0, { cast: false });
 
@@ -269,6 +276,7 @@ export function start({ progress, onLost }) {
     const cube = box(B, B, B), make = (l, m) => { const im = own(new THREE.InstancedMesh(cube, m, l.length)); l.forEach(([x, y, z, c], i) => { dummy.position.set(x * B, y * B, z * B); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, new THREE.Color(c)); }); im.castShadow = im.receiveShadow = true; isle.add(im); };
     make(blocks, C.blossom); const m = paint('#ffffff', null, { emissive: '#FFC65C', emissiveIntensity: 1 }); m.userData.shine = 1; make(shine, m); isle.userData.lamp = m; add(isle, new THREE.PlaneGeometry(.01, .01), C.sheet, 0, -.5, 0, { line: false, cast: false }); }
 
+  await beat(0.3);
   /* ---------- merge static parts: one draw per material and moving group ---------- */
   const merge = (list, base) => { const names = ['position', 'normal', 'uv'].filter(n => list.every(o => o.geometry.attributes[n])), out = new THREE.BufferGeometry(), inv = base.matrixWorld.clone().invert();
     const parts = list.map(o => (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld)));
@@ -281,6 +289,7 @@ export function start({ progress, onLost }) {
     const made = [...sets.values()].map(l => { const o = l[0], g = merge(l, base), m = o.isMesh ? new THREE.Mesh(g, o.material) : new THREE.LineSegments(g, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; return m; });
     for (const c of [...base.children]) if (!roots.includes(c) && !keep.has(c)) base.remove(c); base.add(...made); }
 
+  await beat(0.35);
   /* ---------- air: leaves, dust and shafts of light ---------- */
   const N = lite ? 18 : 46, leaves = new THREE.InstancedMesh(leafGeo, paint('#ffffff', null, { side: THREE.DoubleSide }, .9), N); leaves.frustumCulled = false; scene.add(leaves);
   const L = [...Array(N)].map((_, i) => { leaves.setColorAt(i, cols[i % 4]); return { t: rnd(), v: .04 + rnd() * .05, x: (rnd() - .5) * 2.2, dx: (rnd() - .5) * 4.4, s: .7 + rnd() * .7, r: rnd() * 6 }; });
@@ -305,6 +314,7 @@ export function start({ progress, onLost }) {
   const texAt = new THREE.Matrix4(), half = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   const reflect = () => { const hide = [floor, paper, under, deskTop, ...air], was = hide.map(o => o.visible), fog = scene.fog; hide.forEach(o => o.visible = false); mirror.onBeforeRender(renderer, scene, camera); hide.forEach((o, i) => o.visible = was[i]); U2.uMirrorAt.value.copy(mirror.material.uniforms.textureMatrix.value).multiply(texAt.copy(mirror.matrixWorld).invert()); };
 
+  await beat(0.4);
   /* ---------- post: ambient occlusion, bloom, ACES, colour grade ---------- */
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 }), composer = new EffectComposer(renderer, target); composer.addPass(new RenderPass(scene, camera));
   let ao = null; if (!lite) { ao = new GTAOPass(scene, camera, 4, 4); ao.updateGtaoMaterial({ radius: .32, distanceExponent: 1.4, thickness: 1, scale: 1, samples: 12 }); ao.updatePdMaterial({ samples: 8, radius: 6 }); ao.blendIntensity = 1;
@@ -366,6 +376,10 @@ export function start({ progress, onLost }) {
   const ease = () => { level++; if (level === 1) { renderer.setPixelRatio(1); if (ao) ao.enabled = false; } else { U2.uGloss.value = 0; } W = 0; resize(); };
   const loop = now => { raf = requestAnimationFrame(loop); const raw = now - last, dt = Math.min(.05, raw / 1000 || .016); last = now; draw(dt); if (raw < 250) { slow += raw; if (++count === 90) { if (slow / count > 30 && level < 1) ease(); slow = count = 0; } } };
   const toggle = () => { const go = on && !document.hidden && !dead; if (go && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!go) { cancelAnimationFrame(raf); raf = 0; } };
+  /* the room is drawn into the composer's buffer, so compile for that: the screen would need other shaders */
+  for (const t of [false, true]) { mats.forEach(m => { m.transparent = t; m.needsUpdate = true; }); renderer.setRenderTarget(composer.readBuffer); const made = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await made; await beat(t ? .6 : .5); }
+  /* draw each stage of the build once behind the loading screen, so the first scroll is smooth */
+  const gl = renderer.getContext(); for (const k of [.06, .2, .5, .8, 1]) { shown = k; draw(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); await beat(.6 + k * .4); }
+  shown = progress(); draw(.016);
   new IntersectionObserver(es => { on = es[0].isIntersecting; toggle(); }).observe(stage); document.addEventListener('visibilitychange', toggle); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; toggle(); onLost(); });
-  for (const t of [false, true]) { mats.forEach(m => { m.transparent = t; m.needsUpdate = true; }); renderer.compile(scene, camera); } draw(.016);
 }

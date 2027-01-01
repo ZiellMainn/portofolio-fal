@@ -176,14 +176,24 @@ const sync = () => { if (!root.classList.contains('room3d')) return; const o = 1
 const stop = () => { cancelAnimationFrame(tour); tour = 0; };
 const build = (ms, keyboard) => { stop(); const a = p, t0 = performance.now(); const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); p = a + (1 - a) * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); sync(); if (k < 1) tour = requestAnimationFrame(f); else { tour = 0; if (keyboard) objs.firstElementChild.focus({ preventScroll: true }); } }; tour = requestAnimationFrame(f); };
 $('#enter').onclick = e => build(6500, !e.detail); $('button', chapter).onclick = e => build(500, !e.detail);
-const nudge = d => { stop(); p = Math.min(1, Math.max(0, p + d)); sync(); };
+/* until the room is ready the hamster answers every scroll, so nobody thinks the page is stuck */
+const loading = $('#loading'), hamster = $('.hamster', loading), seeds = $$('.seeds i', loading), say = $('p', loading), SAYS = ['Unpacking the studio', 'Putting up the walls', 'Hanging the lights', 'Cheeks full, come in']; let fed = 0, target = 0, poked = 0;
+seeds.forEach((s, i) => s.style.setProperty('--x', (3.5 - i) * 25 + 'px'));
+const busy = () => root.classList.contains('busy');
+const talk = () => { if (!poked) say.textContent = SAYS[fed === 8 ? 3 : fed > 5 ? 2 : fed > 3 ? 1 : 0]; };
+const poke = () => { if (poked || fed === 8) return; say.textContent = 'One moment, mouth full'; hamster.animate({ transform: ['none', 'rotate(-7deg)', 'rotate(7deg)', 'rotate(-4deg)', 'none'] }, 420); poked = setTimeout(() => { poked = 0; talk(); }, 1400); };
+const feed = () => { if (fed >= target) return; seeds[fed++].classList.add('eaten'); talk(); $('img', hamster).style.setProperty('--row', fed < 2 ? 0 : fed < 5 ? 1 : fed < 8 ? 2 : 3); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const nudge = d => { if (busy()) return poke(); stop(); p = Math.min(1, Math.max(0, p + d)); sync(); };
 studio.addEventListener('wheel', e => { if (root.classList.contains('room3d')) { e.preventDefault(); nudge(e.deltaY / 3200); } }, { passive: false });
 { let y = null; studio.addEventListener('touchstart', e => y = e.touches[0].clientY, { passive: true }); studio.addEventListener('touchmove', e => { if (y === null || p > .9) return; nudge((y - e.touches[0].clientY) / 900); y = e.touches[0].clientY; }, { passive: true }); }
 $('[data-obj="lamp"]').onclick = () => $('#theme').click();
-const fallback = () => { stop(); root.classList.remove('room3d', 'ready'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
+const fallback = () => { stop(); root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
-if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return; begun = true; const slow = setTimeout(fallback, 20000);
-  import('./studio.js').then(m => { if (!root.classList.contains('room3d')) return; m.start({ progress: () => p, onLost: fallback }); clearTimeout(slow); root.classList.add('ready'); }).catch(e => { clearTimeout(slow); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
+if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return; begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
+  import('./studio.js').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+    await m.start({ progress: () => p, onLost: fallback, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
+    await wait(380); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); $('img', hamster).style.setProperty('--row', 4); hamster.classList.add('full'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 
 addEventListener('hashchange', () => { remember(); go(); }); remember(); go();
 })();
