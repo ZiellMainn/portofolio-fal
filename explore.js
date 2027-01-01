@@ -197,7 +197,7 @@ const talk = () => { if (!poked) say.textContent = SAYS[fed === 8 ? 3 : fed > 5 
 const poke = () => { if (poked || fed === 8) return; say.textContent = 'One moment, mouth full'; hamster.animate({ transform: ['none', 'rotate(-7deg)', 'rotate(7deg)', 'rotate(-4deg)', 'none'] }, 420); poked = setTimeout(() => { poked = 0; talk(); }, 1400); };
 const feed = () => { if (fed >= target) return; seeds[fed++].classList.add('eaten'); talk(); $('img', hamster).style.setProperty('--row', fed < 2 ? 0 : fed < 5 ? 1 : fed < 8 ? 2 : 3); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const nudge = d => { if (busy()) return poke(); stop(); p = Math.min(1, Math.max(0, p + d)); sync(); };
+const nudge = d => { if (busy()) return poke(); stop(); p = Math.min(1, Math.max(0, p + d)); if (p > .9 && p < 1) { if (d > 0) return build(600); p = .9; } sync(); }; /* past .9 the room always finishes: I only walk in once it is done */
 studio.addEventListener('wheel', e => { if (root.classList.contains('room3d')) { e.preventDefault(); nudge(e.deltaY / 3200); } }, { passive: false });
 { let y = null; studio.addEventListener('touchstart', e => y = e.touches[0].clientY, { passive: true }); studio.addEventListener('touchmove', e => { if (y === null || p > .9 || e.target.closest('#stick')) return; nudge((y - e.touches[0].clientY) / 900); y = e.touches[0].clientY; }, { passive: true }); }
 $('[data-obj="lamp"]').onclick = () => $('#theme').click();
