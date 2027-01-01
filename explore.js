@@ -50,7 +50,7 @@ function swap(id, sub) {
   $$('.nav-links a').forEach(a => { const on = a.hash === '#' + id || (a.hash === '#shelf' && v.classList.contains('project')); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   const dock = $('#dock'), proj = v.classList.contains('project'); dock.classList.toggle('on', proj);
   if (proj) { const a = neighbour(id, -1), b = neighbour(id, 1); dock.innerHTML = `<a href="#${a.id}" aria-label="Previous: ${a.name}">${arrowL}<span>${a.name}</span></a><a href="#shelf">Shelf</a><a href="#${b.id}" aria-label="Next: ${b.name}"><span>${b.name}</span>${arrowR}</a>`; }
-  document.body.classList.toggle('bare', ['room', 'shelf', 'city'].includes(id)); $('footer').hidden = document.body.classList.contains('bare');
+  document.body.classList.toggle('away', id !== 'room'); document.body.classList.toggle('bare', ['room', 'shelf', 'city'].includes(id)); $('footer').hidden = document.body.classList.contains('bare');
   dispatchEvent(new Event('resize')); showing[id]?.(sub);
 }
 let from = null;
@@ -181,9 +181,9 @@ const nearIt = id => { close = id; chapter.classList.toggle('near', !!id); $('bu
 const KEY = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
 addEventListener('keydown', e => { if (!me || now !== 'room' || p < .93 || e.altKey || e.ctrlKey || e.metaKey) return; const k = KEY[e.code];
   if (k) { e.preventDefault(); me.keys.add(k); } else if (close && !e.repeat && (e.code === 'KeyE' || (e.code === 'Enter' && !e.target.closest('a,button')))) me.visit(close); });
-addEventListener('keyup', e => me?.keys.delete(KEY[e.code])); addEventListener('blur', () => me?.pause());
+addEventListener('keyup', e => me?.keys.delete(KEY[e.code])); addEventListener('blur', () => me?.pause()); addEventListener('contextmenu', e => { if (!e.defaultPrevented) me?.pause(); });
 { let id = null; const set = e => { const r = stick.getBoundingClientRect(), half = r.width / 2; let x = (e.clientX - r.left - half) / (half * .62), y = (e.clientY - r.top - half) / (half * .62); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (me) { me.stick.x = x; me.stick.y = y; } stick.firstElementChild.style.transform = `translate(${x * half * .62}px,${y * half * .62}px)`; };
-  stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); set(e); }); stick.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  stick.addEventListener('contextmenu', e => e.preventDefault()); stick.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; stick.setPointerCapture(id); set(e); }); stick.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
   for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId !== id) return; id = null; if (me) me.stick.x = me.stick.y = 0; stick.firstElementChild.style.transform = ''; }); }
 wide.onclick = () => { if (!me) return; me.overview(!me.wide); };
 const stop = () => { cancelAnimationFrame(tour); tour = 0; };
@@ -204,7 +204,7 @@ $('[data-obj="lamp"]').onclick = () => $('#theme').click();
 const fallback = () => { stop(); me = null; root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
 if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
-  import('./studio.js?v=3').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+  import('./studio.js?v=4').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
     me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
     await wait(380); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); $('img', hamster).style.setProperty('--row', 4); hamster.classList.add('full'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 

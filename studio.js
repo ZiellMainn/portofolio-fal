@@ -205,7 +205,7 @@ export async function start({ progress, onLost, onStep, onOpen, onNear }) {
   /* cabinet */
   add(room, box(1.7, .66, .5), C.wood, 2.88, .41, -1.9); for (const x of [2.18, 3.58]) add(room, box(.06, .1, .4), C.dark, x, .05, -1.9); for (const x of [2.46, 3.3]) { add(room, box(.76, .52, .02), C.pale, x, .42, -1.64); add(room, ball(.02, 10, 8), C.metal, x + (x < 2.88 ? .3 : -.3), .44, -1.615, { line: false }); }
   /* plant */
-  add(room, cyl(.24, .17, .4, 20), C.cream, 3.62, .2, -1.05); add(room, cyl(.21, .21, .02, 20), C.dark, 3.62, .39, -1.05, { line: false });
+  add(room, cyl(.24, .17, .4, 20), C.cream, 3.62, .2, -1.05); add(room, cyl(.21, .21, .02, 20), C.dark, 3.62, .4, -1.05, { line: false });
   const frond = new THREE.PlaneGeometry(.2, .85, 4, 10); { const p = frond.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + .425) / .85; p.setX(i, p.getX(i) * Math.sin(Math.min(1, t * 1.05) * 3.05) * 1.1); p.setY(i, t * .8 - t * t * .25); p.setZ(i, t * t * .42 + Math.abs(p.getX(i)) * .25); } frond.computeVertexNormals(); }
   for (let i = 0; i < 15; i++) add(room, frond, C.leaf, 3.62, .38, -1.05, { r: [0, i * 2.4, 0], s: [1, .75 + rnd() * .75, .6 + rnd() * .7], line: false });
   /* string lights */
@@ -341,8 +341,9 @@ export async function start({ progress, onLost, onStep, onOpen, onNear }) {
   const mouse = { x: 0, y: 0 }, ray = new THREE.Raycaster(), at2 = new THREE.Vector2(), hitAt = V(); let hot = null, shown = progress(), pan = 0, panTo = 0, drag = null, dragged = 0;
   const pick = e => { if (shown < .88) return null; const r = canvas.getBoundingClientRect(); at2.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / Hh * 2); ray.setFromCamera(at2, camera); let best = null, near = 1e9; for (const id in things) if (ray.ray.intersectBox(things[id].userData.box, hitAt)) { const d = hitAt.distanceTo(camera.position); if (d < near) { near = d; best = id; } } return best; };
   const heat = id => { if (hot === id) return; hot = id; for (const k in links) links[k].classList.toggle('on', k === id); canvas.style.cursor = id ? 'pointer' : ''; };
-  stage.addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; dragged += Math.abs(d); if (shown > .88) { if (me.wide) panTo = clamp(panTo - d / W * (small.matches ? 2.4 : 1.6), -1, 1); else me.look(-d / W * 2.4); } } else if (e.target === canvas) heat(pick(e)); });
-  canvas.addEventListener('pointerdown', e => { drag = e.clientX; dragged = 0; canvas.setPointerCapture(e.pointerId); }); for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => drag = null);
+  stage.addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (!e.buttons) drag = null; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; dragged += Math.abs(d); if (shown > .88) { if (me.wide) panTo = clamp(panTo - d / W * (small.matches ? 2.4 : 1.6), -1, 1); else me.look(-d / W * 2.4); } } else if (e.target === canvas) heat(pick(e)); });
+  /* only the main button: a right-click menu swallows the release, and the drag would never end */
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); drag = null; }); canvas.addEventListener('pointerdown', e => { if (e.button) return; drag = e.clientX; dragged = 0; canvas.setPointerCapture(e.pointerId); }); for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => drag = null);
   canvas.addEventListener('pointerleave', () => { if (drag === null) heat(me.near); });
   /* click a thing and I walk over and open it, click the floor and I just walk there */
   const ground = new THREE.Plane(V(0, 1, 0), 0); canvas.addEventListener('click', e => { if (dragged > 8 || shown < .88) return; const id = pick(e); if (id) return me.visit(id); if (ray.ray.intersectPlane(ground, hitAt) && Math.abs(hitAt.x) < HX && Math.abs(hitAt.z) < HZ) me.walkTo(hitAt.x, hitAt.z); });
