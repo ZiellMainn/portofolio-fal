@@ -77,6 +77,16 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
 .chapter button{padding:7px 16px;border-radius:999px;background:var(--bg);font-weight:700}
 .chapter.done>i,.chapter.done button{display:none}
 .chapter.done{padding-right:22px}
+.chapter.near{padding-right:8px;font-weight:700}
+.chapter.near button{display:block;background:var(--ink);color:var(--bg)}
+/* walking */
+.stick,.wide{display:none;position:absolute;z-index:4}
+.room3d .seen .wide{display:block;right:24px;bottom:24px;padding:12px 20px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-weight:600;font-size:.9375rem;box-shadow:0 14px 34px -20px #2a1d15aa}
+.wide span+span,.far .wide span{display:none}.far .wide span+span{display:inline}
+.room3d .wide:hover{background:var(--ink);color:var(--bg)}
+.stick{left:20px;bottom:150px;width:124px;height:124px;border-radius:50%;background:#fff8ec66;border:2px solid #fff8ecb0;touch-action:none}
+.stick i{position:absolute;inset:34px;border-radius:50%;background:#FFF8EC;box-shadow:0 6px 16px -6px #2a1d15aa}
+@media (pointer:coarse){.room3d .seen .stick{display:block}}
 @media (min-width:981px){
   .room3d .objs>*{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;font-size:.875rem;padding:0;width:30px;height:30px;overflow:hidden;color:transparent;background:none;border:0}
   .room3d .objs>*::before{content:"";position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:#FFF8EC;border:4px solid #B4472A;box-shadow:0 0 0 0 #fff8ecaa;animation:ping 2.6s infinite}
@@ -221,6 +231,7 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
   .hello{margin-bottom:14px}
   .room3d .objs{top:auto;bottom:78px;height:auto;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:6px 20px;scrollbar-width:none;pointer-events:auto}
   .room3d .objs>*{flex:none;transform:none!important}
+  .room3d .seen .wide{bottom:150px;right:20px;padding:10px 16px;font-size:.875rem}
   .maker{grid-template-columns:1fr}
   .notes{left:20px;right:20px;top:auto;bottom:20px;max-width:none;transform:translateY(40px);background:var(--k);border-radius:20px;padding:20px;max-height:62svh;overflow:auto}
   .shelf.open .notes{transform:none}
@@ -298,3 +309,82 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
   .turns{gap:12px}.turn{height:auto;width:78%}
   .films{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding:20px;scrollbar-width:none}.films figure{flex:0 0 62%;scroll-snap-align:start}
 }
+
+/* ABOUT: photo, bio, experience */
+.me-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
+.me-pics{position:relative;padding:0 12% 12% 0}
+.me-pics img{display:block;width:100%;height:auto;border-radius:28px;object-fit:cover}
+.me-pics img+img{position:absolute;right:0;bottom:0;width:42%;border:8px solid var(--bg);border-radius:32px}
+.me-lead{margin-top:20px;font-size:1.1875rem;line-height:1.6;max-width:44ch}
+.bio{margin-top:32px;border-top:1px solid var(--line)}
+.bio>div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bio dt{color:var(--soft)}.bio dd{font-weight:600;margin:0}
+.me-note{margin-top:20px;color:var(--soft)}
+img.avatar{object-fit:cover}
+@media (max-width:800px){.me-top{grid-template-columns:minmax(0,1fr)}.bio>div{grid-template-columns:104px 1fr}}
+
+/* the walk: the world scrolls, I stay in the middle */
+.trail{position:relative;height:600px;margin-top:-8px;overflow:hidden;background:linear-gradient(#F9DDB0,#FBEBD0 62%,#F6D9AE);--x:0}
+.trail::after{content:"";position:absolute;inset:auto 0 0;height:84px;background:linear-gradient(#8FAE58 0 14px,#6F8F42 14px 20px,#A5683C 20px);background-repeat:repeat-x}
+.trail .far,.trail .hills{clip-path:inset(2px 0 0);position:absolute;inset:auto 0 70px;height:200px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%23EFC184' d='M0 120C150 20 260 30 400 110S640 190 800 90s260-60 400 30v80H0z'/%3E%3C/svg%3E") calc(var(--x)*-.12px) 0/1200px 100% repeat-x}
+.trail .hills{height:130px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%23D69A55' d='M0 90c120 60 220 70 340 10s230-70 360 10 190 60 290 0 140-40 210-20v110H0z'/%3E%3C/svg%3E") calc(var(--x)*-.3px) 0/1200px 100% repeat-x}
+.trail ol{--w:clamp(330px,36vw,470px);position:absolute;inset:0;z-index:2;display:flex;list-style:none;margin:0;padding:0 calc(50% - var(--w)/2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;overscroll-behavior-x:contain}
+.trail ol::-webkit-scrollbar{display:none}
+.trail ol:focus-visible{outline-offset:-6px}
+.trail ol.held{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.trail li{position:relative;flex:0 0 var(--w);scroll-snap-align:center}
+.trail li::before{content:"";position:absolute;z-index:-1;right:-130px;bottom:72px;width:250px;height:250px;background:url(img/me/trail/tree.webp) center/contain no-repeat}
+.trail li:nth-child(even)::before{background-image:url(img/me/trail/bush.webp);width:170px;height:170px;right:-85px}
+.trail li:last-child::before{display:none}
+.trail li img{position:absolute;left:calc(50% - 24px);bottom:36px;width:250px;height:250px;-webkit-user-drag:none;transform-origin:50% 84%}
+.sign{position:absolute;top:36px;left:20px;right:20px;padding:22px 26px 24px;border-radius:22px;background:#FFFAF0;color:#2A1D15;border:3px solid #6B4029;box-shadow:0 8px 0 #6B4029;transform-origin:50% 100%;transform:translateY(34px) scale(.8);opacity:.42;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.sign small{color:#A03C22;font-weight:700;font-size:.9375rem}
+.sign h3{font-family:var(--serif);font-size:1.625rem;font-weight:700;line-height:1.12;margin:4px 0 8px}
+.sign p{line-height:1.5}.sign a{color:#A03C22;font-weight:700;text-decoration:underline}
+.trail .here .sign{transform:none;opacity:1}
+.trail .here img{animation:hop .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hop{30%{transform:scale(1.14,.84)}60%{transform:translateY(-26px) scale(.94,1.08)}}
+.walker{--h:236px;--row:0;--f:0;width:calc(var(--h)*.703125);height:var(--h);overflow:hidden}
+.walker i{display:block;width:1200%;height:200%;background:url(img/me/walk.webp) 0 0/100% 100%;transform:translate(calc(var(--f)*-8.33333%),calc(var(--row)*-50%))}
+.walker.hi i{--row:1;animation:wave 1.1s steps(12) infinite}
+@keyframes wave{from{transform:translate(0,-50%)}to{transform:translate(-100%,-50%)}}
+.trail .walker{position:absolute;z-index:3;left:calc(50% - 190px);bottom:54px;pointer-events:none;scale:var(--d,1) 1}
+.trail .walker.hi{scale:1}
+.gait{position:absolute;z-index:4;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:5px;border-radius:999px;background:#FFFAF0;color:#2A1D15;font-weight:700}
+.gait button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#2A1D15;color:#FFFAF0;transition:opacity .2s,transform .15s}
+.gait button:active{transform:scale(.92)}.gait button:disabled{opacity:.25}
+.gait svg{width:22px;height:22px}.gait span{min-width:56px;text-align:center}
+[data-theme="night"] .trail{background:linear-gradient(#1B2450,#3B3A6E 62%,#6A4E7E)}
+[data-theme="night"] .trail .far{filter:brightness(.42) hue-rotate(200deg)}[data-theme="night"] .trail .hills{filter:brightness(.34) hue-rotate(205deg)}
+[data-theme="night"] .trail::after{filter:brightness(.55)}
+/* the crafting table */
+.craft{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:28px;overflow:hidden;background:#C9A06A;color:#2A1D15;border:4px solid #6B4029}
+.bag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:center;padding:28px;background:#A97B47}
+.slot,.bag button{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:#8A5F35;box-shadow:inset 4px 4px 0 #6B4526,inset -4px -4px 0 #C79B66}
+.bag button{padding:14%;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.bag button:hover{transform:translateY(-4px)}
+.bag button[aria-pressed="true"]{box-shadow:inset 0 0 0 4px #FFF3DC;background:#6B4526}
+.craft .item{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:22%;background:var(--bc);color:var(--bi);box-shadow:0 4px 0 #0003}
+.craft .item svg{width:86%;height:86%}
+.bench{display:grid;align-content:center;gap:30px;padding:36px clamp(20px,3vw,44px)}
+.recipe{display:grid;grid-template-columns:minmax(0,3fr) auto minmax(0,1.35fr);gap:clamp(12px,2vw,26px);align-items:start}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ins>div,.craft .out{text-align:center;font-weight:600;font-size:.9375rem;line-height:1.25}
+.ins .slot,.craft .out .slot{margin-bottom:10px;padding:20%}.craft .out .slot{padding:12%;background:#6B4526}.craft .out b{font-weight:800}
+.ins svg{width:100%;height:100%}
+.to{width:42px;margin-top:clamp(18px,2.4vw,36px);color:#6B4526}
+.learned{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:end}
+.learned .walker{--h:190px}
+.bubble{position:relative;margin-bottom:34px;padding:20px 24px;border-radius:22px;background:#FFFAF0}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:34px;border:12px solid transparent;border-right-color:#FFFAF0;border-left:0}
+.bubble small{color:#6B5646;font-size:.9375rem}
+.bubble p{margin:4px 0 12px;font-family:var(--serif);font-size:1.375rem;font-weight:600;line-height:1.3;text-wrap:balance}
+.bubble a{font-weight:700;color:#A03C22}
+@media (max-width:800px){
+  .trail{height:560px}.trail ol{--w:318px}.sign{top:24px;padding:16px 20px 18px}.sign h3{font-size:1.375rem}
+  .walker{--h:190px}.trail .walker{left:calc(50% - 150px)}.trail li img{width:200px;height:200px;left:calc(50% - 32px);bottom:48px}
+  .craft{grid-template-columns:minmax(0,1fr)}.bag{padding:18px}.bench{padding:24px 16px;gap:22px}
+  .recipe{grid-template-columns:minmax(0,1fr);justify-items:center}.ins{width:100%}.to{margin:0;rotate:90deg}.craft .out{width:132px}
+  .learned .walker{--h:140px;margin-left:-14px}.bubble{padding:16px 18px;margin-bottom:16px}.bubble p{font-size:1.1875rem}
+}
+@media (prefers-reduced-motion:reduce){.walker.hi i,.trail .here img{animation:none}.walker.hi i{transform:translate(0,-50%)}.sign,.bag button{transition:none}}
