@@ -370,7 +370,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="explore.css?v=2">
 </head>
 <body>
 <nav aria-label="Main">
@@ -422,7 +422,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </svg>
   </div>
   <div class="loading" id="loading">
-    <div class="hamster" aria-hidden="true"><div><img src="img/hamster-loading.webp" alt="" width="4096" height="1280" fetchpriority="high"></div></div>
+    <div class="hamster" aria-hidden="true"><div><img src="img/hamster-loading.webp?v=2" alt="" width="4096" height="1280" fetchpriority="high"></div></div>
     <div class="seeds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p role="status">Unpacking the studio</p>
   </div>
@@ -1098,6 +1098,6 @@ const GALLERY={
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
-<script src="explore.js"></script>
+<script src="explore.js?v=2"></script>
 </body>
 </html>
