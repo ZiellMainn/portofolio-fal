@@ -320,7 +320,14 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
 .bio>div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
 .bio dt{color:var(--soft)}.bio dd{font-weight:600;margin:0}
 .me-note{margin-top:20px;color:var(--soft)}
-img.avatar{object-fit:cover}
+img.avatar{object-fit:cover;background:#F2C879}
+/* away from the room, the name turns into the way back */
+.logo{min-height:44px}.logo b{display:none}.logo i{font-style:normal}
+@media (max-width:359px),(min-width:981px) and (max-width:1120px){.logo i{display:none}}
+.away .logo>svg,.away .logo>span{display:none}
+.away .logo b{display:flex;align-items:center;gap:10px;font:700 1rem var(--sans);letter-spacing:0;white-space:nowrap}
+.away .logo b svg{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--ink);color:var(--paper);transition:transform .2s}
+.away .logo{margin-left:-10px}.away .logo:hover b svg{transform:translateX(-3px)}
 @media (max-width:800px){.me-top{grid-template-columns:minmax(0,1fr)}.bio>div{grid-template-columns:104px 1fr}}
 
 /* the walk: the world scrolls, I stay in the middle */
