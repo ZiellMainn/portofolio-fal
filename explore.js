@@ -38,7 +38,7 @@ const WORD = { Minecraft: 'Blocks', '3D': '3D', Products: 'Products', Campus: 'C
 
 /* ---------- pages ---------- */
 const order = ['room', 'shelf', ...BOOKS.map(b => b.id), 'visual', 'about', 'contact'];
-const old = { '': 'room', top: 'room', work: 'shelf', process: 'about', remote: 'about', tools: 'about' };
+const old = { '': 'room', top: 'room', work: 'shelf', process: 'about', me: 'about', experience: 'about', built: 'about', remote: 'about', tools: 'about' };
 const where = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'), id = old[a] || a; return { id: page(id) ? id : 'room', sub: b }; };
 let now = null; const showing = {};
 const arrowL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>', arrowR = arrowL.replace('m14 6-6 6 6 6', 'm10 6 6 6-6 6');
@@ -172,10 +172,23 @@ $$('.demo-live').forEach(box => { const { src, url, name, pages: list } = box.da
 const studio = $('#room'), intro = $('#intro'), objs = $('#objs'), chapter = $('#chapter'); let p = 0, tour = 0;
 const NAMES = [[.0, 'The plan'], [.14, 'Walls go up'], [.42, 'Colour arrives'], [.74, 'Lights on']];
 const sync = () => { if (!root.classList.contains('room3d')) return; const o = 1 - Math.min(1, Math.max(0, (p - .05) / .12)); intro.style.opacity = o; intro.style.visibility = o ? '' : 'hidden'; intro.style.transform = `translateX(${(o - 1) * 60}px)`;
-  objs.classList.toggle('open', p > .9); const done = p > .9; chapter.classList.toggle('done', done); $('span', chapter).textContent = done ? (matchMedia('(pointer:coarse)').matches ? 'Swipe to look around, tap anything' : 'Drag to look around, click anything') : NAMES.filter(n => p >= n[0]).pop()[1]; $('b', chapter).style.transform = `scaleX(${p})`; };
+  objs.classList.toggle('open', p > .9); const done = p > .9; chapter.classList.toggle('done', done); $('span', chapter).textContent = done ? hint() : NAMES.filter(n => p >= n[0]).pop()[1]; $('b', chapter).style.transform = `scaleX(${p})`; };
+/* walking: keys, the thumb stick, and the button for whatever is in reach */
+let me = null, close = null; const coarse = matchMedia('(pointer:coarse)').matches, stick = $('#stick'), wide = $('#wide');
+const hint = () => close ? $(`[data-obj="${close}"]`).textContent : coarse ? 'Push the stick, or tap where to go' : innerWidth < 560 ? 'Click where to go' : 'Walk with WASD or the arrow keys, or click anything';
+const openIt = (id, x, y) => { if (id === 'lamp') return $('#theme').click(); from = [x, y]; location.hash = id; };
+const nearIt = id => { close = id; chapter.classList.toggle('near', !!id); $('button', chapter).textContent = id === 'lamp' ? 'Switch' : id ? 'Open' : 'Skip'; sync(); };
+const KEY = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+addEventListener('keydown', e => { if (!me || now !== 'room' || p < .93 || e.altKey || e.ctrlKey || e.metaKey) return; const k = KEY[e.code];
+  if (k) { e.preventDefault(); me.keys.add(k); } else if (close && !e.repeat && (e.code === 'KeyE' || (e.code === 'Enter' && !e.target.closest('a,button')))) me.visit(close); });
+addEventListener('keyup', e => me?.keys.delete(KEY[e.code])); addEventListener('blur', () => me?.pause());
+{ let id = null; const set = e => { const r = stick.getBoundingClientRect(), half = r.width / 2; let x = (e.clientX - r.left - half) / (half * .62), y = (e.clientY - r.top - half) / (half * .62); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (me) { me.stick.x = x; me.stick.y = y; } stick.firstElementChild.style.transform = `translate(${x * half * .62}px,${y * half * .62}px)`; };
+  stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); set(e); }); stick.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerId !== id) return; id = null; if (me) me.stick.x = me.stick.y = 0; stick.firstElementChild.style.transform = ''; }); }
+wide.onclick = () => { if (!me) return; me.overview(!me.wide); };
 const stop = () => { cancelAnimationFrame(tour); tour = 0; };
 const build = (ms, keyboard) => { stop(); const a = p, t0 = performance.now(); const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); p = a + (1 - a) * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); sync(); if (k < 1) tour = requestAnimationFrame(f); else { tour = 0; if (keyboard) objs.firstElementChild.focus({ preventScroll: true }); } }; tour = requestAnimationFrame(f); };
-$('#enter').onclick = e => build(6500, !e.detail); $('button', chapter).onclick = e => build(500, !e.detail);
+$('#enter').onclick = e => build(6500, !e.detail); $('button', chapter).onclick = e => close ? me.visit(close) : build(500, !e.detail);
 /* until the room is ready the hamster answers every scroll, so nobody thinks the page is stuck */
 const loading = $('#loading'), hamster = $('.hamster', loading), seeds = $$('.seeds i', loading), say = $('p', loading), SAYS = ['Unpacking the studio', 'Putting up the walls', 'Hanging the lights', 'Cheeks full, come in']; let fed = 0, target = 0, poked = 0;
 seeds.forEach((s, i) => s.style.setProperty('--x', (3.5 - i) * 25 + 'px'));
@@ -186,14 +199,60 @@ const feed = () => { if (fed >= target) return; seeds[fed++].classList.add('eate
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const nudge = d => { if (busy()) return poke(); stop(); p = Math.min(1, Math.max(0, p + d)); sync(); };
 studio.addEventListener('wheel', e => { if (root.classList.contains('room3d')) { e.preventDefault(); nudge(e.deltaY / 3200); } }, { passive: false });
-{ let y = null; studio.addEventListener('touchstart', e => y = e.touches[0].clientY, { passive: true }); studio.addEventListener('touchmove', e => { if (y === null || p > .9) return; nudge((y - e.touches[0].clientY) / 900); y = e.touches[0].clientY; }, { passive: true }); }
+{ let y = null; studio.addEventListener('touchstart', e => y = e.touches[0].clientY, { passive: true }); studio.addEventListener('touchmove', e => { if (y === null || p > .9 || e.target.closest('#stick')) return; nudge((y - e.touches[0].clientY) / 900); y = e.touches[0].clientY; }, { passive: true }); }
 $('[data-obj="lamp"]').onclick = () => $('#theme').click();
-const fallback = () => { stop(); root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
+const fallback = () => { stop(); me = null; root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
-if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return; begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
-  import('./studio.js?v=2').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
-    await m.start({ progress: () => p, onLost: fallback, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
+if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
+  import('./studio.js?v=3').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+    me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
     await wait(380); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); $('img', hamster).style.setProperty('--row', 4); hamster.classList.add('full'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
+
+/* ---------- about: walking through the years ---------- */
+{ const trail = $('#trail'), road = $('ol', trail), stops = $$('li', road), walker = $('.walker', trail), [prev, next] = $$('.gait button', trail), count = $('.gait span', trail); let here = -1, was = 0, rest = 0, tween = 0;
+  const width = () => stops[1].offsetLeft - stops[0].offsetLeft;
+  const arrive = () => { const x = road.scrollLeft, d = x - was; was = x; const n = Math.min(stops.length - 1, Math.max(0, Math.round(x / (width() || 1))));
+    trail.style.setProperty('--x', x); if (Math.abs(d) > .5) { walker.classList.remove('hi'); walker.style.setProperty('--d', d < 0 ? -1 : 1); walker.style.setProperty('--f', Math.floor(x * (d < 0 ? -1 : 1) / 17 % 12 + 12) % 12); }
+    if (n !== here) { stops[here]?.classList.remove('here'); stops[here = n].classList.add('here'); count.textContent = `${n + 1} of ${stops.length}`; prev.disabled = !n; next.disabled = n === stops.length - 1; }
+    clearTimeout(rest); rest = setTimeout(() => walker.classList.add('hi'), 160); };
+  const walk = n => { n = Math.min(stops.length - 1, Math.max(0, n)); cancelAnimationFrame(tween); const a = road.scrollLeft, b = n * width(), ms = still ? 1 : Math.min(2200, 420 + Math.abs(b - a) * 1.7), t0 = performance.now(); road.style.scrollSnapType = 'none';
+    const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); road.scrollLeft = a + (b - a) * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); k < 1 ? tween = requestAnimationFrame(f) : road.style.scrollSnapType = ''; }; tween = requestAnimationFrame(f); };
+  road.addEventListener('scroll', arrive, { passive: true }); prev.onclick = () => walk(here - 1); next.onclick = () => walk(here + 1);
+  road.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === road) { e.preventDefault(); walk(here + d); } });
+  let held = null, moved = 0; road.addEventListener('pointerdown', e => { cancelAnimationFrame(tween); road.style.scrollSnapType = ''; if (e.pointerType === 'mouse' && !e.target.closest('a')) { held = e.clientX; moved = 0; } });
+  addEventListener('pointermove', e => { if (held === null) return; road.classList.add('held'); road.scrollLeft -= e.clientX - held; moved += Math.abs(e.clientX - held); held = e.clientX; });
+  addEventListener('pointerup', () => { if (held === null) return; held = null; road.classList.remove('held'); if (moved > 4) walk(Math.round(road.scrollLeft / width())); });
+  road.addEventListener('click', e => { const n = stops.indexOf(e.target.closest('li')); if (n >= 0 && n !== here && moved <= 4) walk(n); }); arrive(); }
+
+/* ---------- about: the crafting table ---------- */
+{ const INK = { '#': '#2A1D15', o: '#FFF3DC', r: '#D2502F', y: '#F2B93B', g: '#8DB255', b: '#7FA9E0', p: '#B58BE0' };
+  const GLYPH = { chat: ['.######.', '#oooooo#', '#o#o#oo#', '#oooooo#', '.######.', '..##....', '.##.....', '........'], data: ['.######.', '#gggggg#', '########', '#gggggg#', '########', '#gggggg#', '.######.', '........'], coin: ['..####..', '.#yyyy#.', '#yyo#yy#', '#yo##yy#', '#yy##yy#', '#yy##yy#', '.#yyyy#.', '..####..'],
+    lock: ['..####..', '.#....#.', '.#....#.', '########', '#yyyyyy#', '#yy##yy#', '#yy##yy#', '########'], code: ['........', '..#..#..', '.#r..r#.', '#r....r#', '.#r..r#.', '..#..#..', '........', '........'], cube: ['..####..', '##pppp##', '#oppppo#', '#oo##oo#', '#ooo#pp#', '#ooo#pp#', '##oo#p##', '..####..'],
+    sword: ['.....###', '....#bo#', '...#bo#.', '#.#bo#..', '##bo#...', '.###....', '#r###...', '##..#...'], globe: ['..####..', '.#bgbb#.', '#bggbbg#', '#bgggbg#', '#bbggbb#', '#bbgbbg#', '.#bbbg#.', '..####..'], sift: ['########', '#yyyyyy#', '.#yyyy#.', '..#yy#..', '...##...', '...##...', '...##...', '........'],
+    bell: ['...##...', '..#yy#..', '.#yyyy#.', '.#yyyy#.', '.#yyyy#.', '########', '...rr...', '........'], chart: ['#......#', '#.....r#', '#..r.r.#', '#.r.r..#', '#r.....#', '#......#', '########', '........'], find: ['.####...', '#bbbb#..', '#bobb#..', '#bbbb#..', '.####...', '....##..', '.....##.', '......##'],
+    brush: ['......##', '.....#y#', '....#y#.', '...#y#..', '.###....', '#rr#....', '#rr#....', '.##.....'], check: ['########', '#oooooo#', '#oooog##', '#oooggo#', '#googoo#', '#oggooo#', '#oooooo#', '########'], book: ['.##..##.', '#oo##oo#', '#oo##oo#', '#oo##oo#', '#oo##oo#', '#oo##oo#', '########', '........'],
+    team: ['.##..##.', '#oo##oo#', '#oo##oo#', '.##..##.', '#rr##gg#', '#rr##gg#', '#rr##gg#', '########'], bike: ['....##..', '.....#..', '.#####..', '.#rr##..', '##rr###.', '#o##.#o#', '.##...##', '........'], bone: ['.##.....', '#oo#....', '#ooo#...', '.#ooo#..', '..#ooo#.', '...#ooo#', '....#oo#', '.....##.'] };
+  const CRAFT = [['coffee-kos', 'I made it on my own', [['chat', 'Rent in chats'], ['data', 'Supabase'], ['coin', 'QRIS']], 'A payment that confirms itself saves everyone an awkward message.'],
+    ['kkb-hub', 'I made it on my own', [['chat', 'Scattered logs'], ['data', 'Firebase'], ['lock', 'Access by rank']], 'Decide who sees what before you draw a single screen.'],
+    ['evanthe', 'I did game UI, 3D and code', [['code', 'Java'], ['cube', 'Blockbench'], ['sword', '8 skills']], 'In a game, the best menu is the one you forget about.'],
+    ['evanthe-site', 'I designed and built it', [['globe', '3 languages'], ['cube', '350+ furniture'], ['sift', 'Filters']], 'Hundreds of items feel small once people can filter them.'],
+    ['evanthe-panel', 'I designed and built it', [['bell', 'Announcements'], ['brush', 'Visual builder'], ['code', 'Edge Functions']], 'Build the tool well and nobody else has to touch the code.'],
+    ['models', 'I modelled and animated', [['cube', 'Blockbench'], ['bone', 'Blender rigs'], ['code', 'Three.js']], 'Nothing teaches you weight like making a hamster sit down.'],
+    ['gold-signal', 'I designed and built it', [['chart', 'Price feed'], ['check', '8 conditions'], ['find', '1 question']], 'One clear answer beats a wall of charts.'],
+    ['lof-filkom', 'I did UI and front end in a team', [['find', 'Lost things'], ['lock', 'Hidden details'], ['brush', 'Figma']], 'The right question can prove who the owner is.'],
+    ['parkirku', 'I did UX and front end in a team', [['bike', 'Full car parks'], ['check', 'Task analysis'], ['code', 'Bootstrap']], 'Watch what people do first. Then draw the page.'],
+    ['ruang-uas', 'I made it for myself', [['book', 'Finals week'], ['chat', 'Plain words'], ['check', 'Quizzes']], 'I am the harshest user I have ever designed for.'],
+    ['ketiban-proyek', 'I designed and built it', [['team', 'Hackathon team'], ['check', 'Checklists'], ['data', 'Supabase live']], 'One tick on every phone beats ten "is it done yet?" texts.']];
+  const craft = $('#craft'), bag = $('.bag', craft), ins = $('.ins', craft), out = $('.out', craft), bubble = $('.bubble', craft); $('.learned .walker', craft).classList.add('hi');
+  const item = b => `<span class="item" style="--bc:${b.c};--bi:${b.i}">${b.art}</span>`;
+  const make = (n, play) => { const [id, role, parts, line] = CRAFT[n], b = BOOKS.find(x => x.id === id), from = bag.children[n].getBoundingClientRect(); [...bag.children].forEach((el, i) => el.setAttribute('aria-pressed', i === n));
+    ins.innerHTML = parts.map(([g, t]) => `<div><div class="slot">${pixels(GLYPH[g], INK)}</div>${t}</div>`).join(''); out.innerHTML = `<div class="slot">${item(b)}</div><b>${b.name}</b>`;
+    $('small', bubble).textContent = role; $('p', bubble).textContent = line; const a = $('a', bubble); a.href = '#' + id; a.textContent = 'Open ' + b.name;
+    if (!play || still) return; const pop = 'cubic-bezier(.3,1.5,.5,1)';
+    $$('.slot svg', ins).forEach((s, i) => { const r = s.getBoundingClientRect(); s.animate([{ transform: `translate(${from.left - r.left}px,${from.top - r.top}px) scale(.3) rotate(-50deg)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none' }], { duration: 480, delay: i * 130, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); });
+    $('.to', craft).animate({ transform: ['none', 'translateX(8px)', 'none'] }, { duration: 300, delay: 640 }); $('.item', out).animate([{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'none' }], { duration: 460, delay: 780, easing: pop, fill: 'backwards' });
+    bubble.animate([{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 980, easing: pop, fill: 'backwards' }); };
+  bag.innerHTML = CRAFT.map(([id]) => { const b = BOOKS.find(x => x.id === id); return `<button aria-pressed="false" aria-label="${b.name}" title="${b.name}">${item(b)}</button>`; }).join(''); [...bag.children].forEach((el, n) => el.onclick = () => make(n, true)); make(0); }
 
 addEventListener('hashchange', () => { remember(); go(); }); remember(); go();
 })();

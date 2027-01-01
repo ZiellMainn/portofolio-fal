@@ -370,7 +370,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css?v=2">
+<link rel="stylesheet" href="explore.css?v=3">
 </head>
 <body>
 <nav aria-label="Main">
@@ -397,7 +397,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <canvas id="room3d" aria-hidden="true"></canvas>
   <div class="wrap hero-in" id="intro">
     <div class="pitch">
-      <div class="hello"><span class="avatar">F</span>Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
+      <div class="hello"><img class="avatar" src="img/me/face.webp" width="40" height="40" alt="">Hi, I'm Falisha Quinara, a UI/UX designer and front-end developer</div>
       <h1>
         <span class="ln"><span>Look around,</span></span>
         <span class="ln"><span>everything</span></span>
@@ -445,6 +445,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a href="#contact" data-obj="contact">Write to me</a>
     <button data-obj="lamp">Lamp</button>
   </div>
+  <div class="stick" id="stick" aria-hidden="true"><i></i></div>
+  <button class="wide" id="wide"><span>Whole room</span><span>Back to me</span></button>
   <div class="chapter" id="chapter"><span></span><i><b></b></i><button>Skip</button></div>
 </section>
 
@@ -939,6 +941,59 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </section>
 
 <section class="view page" id="about" data-title="About">
+<div class="block me" id="me">
+  <div class="wrap">
+    <div class="me-top">
+      <div class="me-pics"><img src="img/me/portrait.webp" width="900" height="1080" alt="Falisha with arms crossed, in a maroon hijab, round glasses and a striped shirt, in front of a stone wall"><img src="img/me/steps.webp" width="800" height="800" alt="Falisha sitting on stone steps in jeans and white sneakers" loading="lazy"></div>
+      <div>
+        <h2>I'm Falisha.</h2>
+        <p class="me-lead">I study Informatics in Malang, East Java. I started with posters and event decoration at school, moved on to screens, and then learned to code so my designs could leave Figma.</p>
+        <dl class="bio">
+          <div><dt>Full name</dt><dd>Falisha Quinara Ramadhani</dd></div>
+          <div><dt>Based in</dt><dd>Malang, East Java, Indonesia</dd></div>
+          <div><dt>Studying</dt><dd>Informatics Engineering, Faculty of Computer Science, Universitas Brawijaya</dd></div>
+          <div><dt>Looking for</dt><dd>Remote internships in UI/UX and front end</dd></div>
+          <div><dt>Also good at</dt><dd>Illustration, videography, 3D modelling, tidy spreadsheets</dd></div>
+        </dl>
+        <p class="me-note">The little person walking around the studio? Same outfit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="block" id="experience">
+  <div class="wrap"><div class="head"><h2>Walk through my years</h2></div></div>
+  <div class="trail" id="trail">
+    <div class="far" aria-hidden="true"></div><div class="hills" aria-hidden="true"></div>
+    <ol tabindex="0" aria-label="My experience, in order">
+      <li><div class="sign"><small>2022</small><h3>MAN 2 Kota Malang</h3><p>Senior high school, science. Japanese literature on the side.</p></div><img src="img/me/trail/school.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>School years</small><h3>Design staff, PMR</h3><p>Posters, Instagram stories and event photos for the youth Red Cross. I even drew the blood drive a mascot.</p></div><img src="img/me/trail/drop.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>School years</small><h3>3rd place, videography</h3><p>VILARAJA 6, province level. I shot it, cut it and told the story.</p></div><img src="img/me/trail/trophy.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>2025</small><h3>Universitas Brawijaya</h3><p>Informatics Engineering. This is where the designs start to run.</p></div><img src="img/me/trail/campus.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>2025</small><h3>Logistics, QUEST and FAREWELL</h3><p>If a chair, cable or banner was missing, it was my problem first.</p></div><img src="img/me/trail/crates.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>BIONESCO</small><h3>Data and documentation</h3><p>A student e-sports competition. I keep the lists straight and the memories saved.</p></div><img src="img/me/trail/pad.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>Campus life</small><h3>BIOS and Business Division</h3><p>Art and media at BIOS FILKOM, business with the Informatics student association.</p></div><img src="img/me/trail/art.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>2026</small><h3>Treasurer, BUFEST</h3><p>First edition ever of the Business Festival, so the budget started from a blank sheet.</p></div><img src="img/me/trail/bank.webp" width="400" height="400" alt="" loading="lazy"></li>
+      <li><div class="sign"><small>Next stop</small><h3>Your team?</h3><p>I'm open to remote internships. <a href="#contact">Write to me</a></p></div><img src="img/me/trail/next.webp" width="400" height="400" alt="" loading="lazy"></li>
+    </ol>
+    <div class="walker" aria-hidden="true"><i></i></div>
+    <div class="gait"><button aria-label="Previous stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button><span>1 of 9</span><button aria-label="Next stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button></div>
+  </div>
+</div>
+
+<div class="block" id="built">
+  <div class="wrap">
+    <div class="head"><h2>What I crafted, what I learned</h2><p>Pick a project from the bag to see what went into it.</p></div>
+    <div class="craft" id="craft">
+      <div class="bag" role="group" aria-label="Projects"></div>
+      <div class="bench" aria-live="polite">
+        <div class="recipe"><div class="ins"></div><svg class="to" viewBox="0 0 14 10" aria-hidden="true"><path fill="currentColor" d="M0 4h8V1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8V6H0z"/></svg><div class="out"></div></div>
+        <div class="learned"><div class="walker" aria-hidden="true"><i></i></div><div class="bubble"><small></small><p></p><a></a></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="block" id="process">
   <div class="wrap">
     <div class="head"><h2>From brief to live</h2><p>The same four stages run through every project here, whether it's a class assignment or a product people pay through.</p></div>
@@ -974,7 +1029,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <span>Figma</span><span>HTML &amp; CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Supabase</span><span>Firebase</span><span>Vercel</span><span>GitHub</span><span>Notion</span><span>Blender</span><span>Blockbench</span>
     </div>
   </div>
-  <div class="wrap"><p class="also"><b>Beyond class:</b> staff in the Business Department of HMDTIF (Informatics student association), treasurer of Business Festival (BUFEST) 2026, member of the Art and Media division at BIOS FILKOM, and committee member at BIONESCO.</p></div>
 </div>
 </section>
 
@@ -1098,6 +1152,6 @@ const GALLERY={
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
-<script src="explore.js?v=2"></script>
+<script src="explore.js?v=3"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { createMe } from './walk.js?v=3';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -25,7 +26,11 @@ const RECIPES = {
   wood: (x, y) => { const warp = fbm(x, y, 4, 3), ring = Math.sin((y * 9 + warp * 2.2) * 6.283) * .5 + .5, grain = noise(x * 6, y * 128, 128) * .6 + noise(x * 12, y * 256, 256) * .4, h = ring * .35 + grain * .65; return [.72 + h * .34, h, .42 + (1 - h) * .3]; },
   plaster: (x, y) => { const n = fbm(x, y, 6, 5), s = fbm(x, y, 32, 3); return [.9 + n * .13, n * .55 + s * .45, .82 + s * .16]; },
   cloth: (x, y) => { const a = Math.sin(x * 6.283 * 26), b = Math.sin(y * 6.283 * 26), w = Math.max(a * Math.sign(b), 0), n = fbm(x, y, 8, 3); return [.78 + w * .16 + n * .14, w * .8 + n * .2, .95]; },
-  glaze: (x, y) => { const n = fbm(x, y, 8, 4); return [.92 + n * .1, n, .2 + n * .22]; }
+  glaze: (x, y) => { const n = fbm(x, y, 8, 4); return [.92 + n * .1, n, .2 + n * .22]; },
+  /* finer ones for what I am wearing */
+  denim: (x, y) => { const t = Math.sin((x + y) * 6.283 * 30) * .5 + .5, n = fbm(x, y, 16, 3), fade = fbm(x, y, 4, 3); return [.66 + t * .2 + n * .14 + fade * .16, t * .7 + n * .3, .8 + n * .2]; },
+  crepe: (x, y) => { const n = fbm(x, y, 32, 3), w = Math.sin(x * 6.283 * 40) * Math.sin(y * 6.283 * 40) * .5 + .5; return [.84 + n * .16 + w * .06, n * .6 + w * .4, .68 + n * .3]; },
+  skin: (x, y) => { const n = fbm(x, y, 40, 2), soft = fbm(x, y, 5, 3); return [.95 + soft * .08, n, .42 + n * .2 + soft * .1]; }
 };
 const PX = 256, maps = {};
 for (const [name, f] of Object.entries(RECIPES)) { const col = new Uint8Array(PX * PX * 4), bump = new Uint8Array(PX * PX * 4), rough = new Uint8Array(PX * PX * 4);
@@ -89,7 +94,7 @@ function blueprint(px) {
   const t = new THREE.CanvasTexture(c); t.anisotropy = 16; return t;
 }
 
-export async function start({ progress, onLost, onStep }) {
+export async function start({ progress, onLost, onStep, onOpen, onNear }) {
   /* built in short steps, so the loading animation keeps moving in between */
   const beat = k => { onStep(k); return new Promise((ok, no) => setTimeout(() => document.documentElement.classList.contains('room3d') ? ok() : no(Error('The studio was closed while loading')), 12)); };
   await beat(0);
@@ -276,6 +281,9 @@ export async function start({ progress, onLost, onStep }) {
     const cube = box(B, B, B), make = (l, m) => { const im = own(new THREE.InstancedMesh(cube, m, l.length)); l.forEach(([x, y, z, c], i) => { dummy.position.set(x * B, y * B, z * B); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, new THREE.Color(c)); }); im.castShadow = im.receiveShadow = true; isle.add(im); };
     make(blocks, C.blossom); const m = paint('#ffffff', null, { emissive: '#FFC65C', emissiveIntensity: 1 }); m.userData.shine = 1; make(shine, m); isle.userData.lamp = m; add(isle, new THREE.PlaneGeometry(.01, .01), C.sheet, 0, -.5, 0, { line: false, cast: false }); }
 
+  /* ---------- me, walking around in it ---------- */
+  const me = createMe(THREE, { paint, add, box, cyl, ball, group, picture, maps, noise, own, lite }, scene, things, { onOpen: id => { v.copy(things[id].userData.mid).project(camera); onOpen(id, (v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh); }, onNear: id => { heat(id); onNear(id); } }); own(me.mark);
+
   await beat(0.3);
   /* ---------- merge static parts: one draw per material and moving group ---------- */
   const merge = (list, base) => { const names = ['position', 'normal', 'uv'].filter(n => list.every(o => o.geometry.attributes[n])), out = new THREE.BufferGeometry(), inv = base.matrixWorld.clone().invert();
@@ -284,7 +292,7 @@ export async function start({ progress, onLost, onStep }) {
   scene.updateMatrixWorld(true);
   for (const id in things) { const b = new THREE.Box3().setFromObject(things[id], id !== 'visual' && id !== 'city' ? true : false); things[id].userData.box = b; things[id].userData.mid = b.getCenter(V()); things[id].userData.top = b.max.y; }
   things.shelf.userData.top = 1.25;
-  const roots = [...Object.values(things), room, ...shell, pendant, deskTop];
+  const roots = [...Object.values(things), room, ...shell, pendant, deskTop, ...me.parts];
   for (const base of roots) { const sets = new Map(); const gather = o => { for (const c of o.children) { if (roots.includes(c) || keep.has(c)) continue; if (c.geometry) { const k = c.type + c.material.uuid + c.castShadow; sets.has(k) ? sets.get(k).push(c) : sets.set(k, [c]); } gather(c); } }; gather(base);
     const made = [...sets.values()].map(l => { const o = l[0], g = merge(l, base), m = o.isMesh ? new THREE.Mesh(g, o.material) : new THREE.LineSegments(g, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; return m; });
     for (const c of [...base.children]) if (!roots.includes(c) && !keep.has(c)) base.remove(c); base.add(...made); }
@@ -333,10 +341,13 @@ export async function start({ progress, onLost, onStep }) {
   const mouse = { x: 0, y: 0 }, ray = new THREE.Raycaster(), at2 = new THREE.Vector2(), hitAt = V(); let hot = null, shown = progress(), pan = 0, panTo = 0, drag = null, dragged = 0;
   const pick = e => { if (shown < .88) return null; const r = canvas.getBoundingClientRect(); at2.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / Hh * 2); ray.setFromCamera(at2, camera); let best = null, near = 1e9; for (const id in things) if (ray.ray.intersectBox(things[id].userData.box, hitAt)) { const d = hitAt.distanceTo(camera.position); if (d < near) { near = d; best = id; } } return best; };
   const heat = id => { if (hot === id) return; hot = id; for (const k in links) links[k].classList.toggle('on', k === id); canvas.style.cursor = id ? 'pointer' : ''; };
-  stage.addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; dragged += Math.abs(d); if (shown > .88) panTo = clamp(panTo - d / W * (small.matches ? 2.4 : 1.6), -1, 1); } else if (e.target === canvas) heat(pick(e)); });
+  stage.addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; dragged += Math.abs(d); if (shown > .88) { if (me.wide) panTo = clamp(panTo - d / W * (small.matches ? 2.4 : 1.6), -1, 1); else me.look(-d / W * 2.4); } } else if (e.target === canvas) heat(pick(e)); });
   canvas.addEventListener('pointerdown', e => { drag = e.clientX; dragged = 0; canvas.setPointerCapture(e.pointerId); }); for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => drag = null);
-  canvas.addEventListener('pointerleave', () => { if (drag === null) heat(null); }); canvas.addEventListener('click', e => { if (dragged > 8) return; const id = pick(e); if (id) links[id].click(); });
-  for (const id in links) { const l = links[id]; for (const t of ['pointerenter', 'focus']) l.addEventListener(t, () => { heat(id); if (t === 'focus' && l.matches(':focus-visible')) panTo = clamp(things[id].userData.mid.x / 4, -1, 1) * (small.matches ? 1 : .6); }); for (const t of ['pointerleave', 'blur']) l.addEventListener(t, () => heat(null)); }
+  canvas.addEventListener('pointerleave', () => { if (drag === null) heat(me.near); });
+  /* click a thing and I walk over and open it, click the floor and I just walk there */
+  const ground = new THREE.Plane(V(0, 1, 0), 0); canvas.addEventListener('click', e => { if (dragged > 8 || shown < .88) return; const id = pick(e); if (id) return me.visit(id); if (ray.ray.intersectPlane(ground, hitAt) && Math.abs(hitAt.x) < HX && Math.abs(hitAt.z) < HZ) me.walkTo(hitAt.x, hitAt.z); });
+  document.getElementById('objs').addEventListener('click', e => { const l = e.target.closest('[data-obj]'); if (!l || !e.detail || e.ctrlKey || e.metaKey || e.shiftKey || !me.ready()) return; e.preventDefault(); e.stopPropagation(); me.visit(l.dataset.obj); }, true);
+  for (const id in links) { const l = links[id]; for (const t of ['pointerenter', 'focus']) l.addEventListener(t, () => { heat(id); if (t === 'focus' && l.matches(':focus-visible')) me.overview(true), panTo = clamp(things[id].userData.mid.x / 4, -1, 1) * (small.matches ? 1 : .6); }); for (const t of ['pointerleave', 'blur']) l.addEventListener(t, () => heat(me.near)); }
 
   /* ---------- day and night ---------- */
   const day = { paper: '#F6EEDF', ink: '#21150D', red: '#B5321A', bg: '#F3EADB', clay: '#EADBC6', line: '#4A372A', sky: '#FFE2B0', hill: '#C9A071', sun: '#FFD29A', hemi: '#FFF1DE', rim: '#3a2a18', shade: '#6d7f8c', light: '#99805e', beam: '#FFCF8A' };
@@ -344,7 +355,7 @@ export async function start({ progress, onLost, onStep }) {
   for (const o of [day, dark]) for (const k in o) o[k] = new THREE.Color(o[k]); const isNight = () => document.documentElement.dataset.theme === 'night' ? 1 : 0; let night = isNight(); const mixc = (c, k) => c.lerpColors(day[k], dark[k], night);
 
   /* ---------- frame ---------- */
-  stage.classList.remove('seen'); const v = V(); let mx = 0, my = 0, cast = -1, time = 0;
+  stage.classList.remove('seen'); const v = V(); let mx = 0, my = 0, cast = -1, time = 0, odd = 0, level = 0;
   function draw(dt) {
     if (!W) return; time += dt; U.uTime.value = time; shown += (progress() - shown) * (1 - Math.exp(-dt * 9)); if (Math.abs(progress() - shown) < .0004) shown = progress(); night += (isNight() - night) * (1 - Math.exp(-dt * 4)); pan += (panTo - pan) * (1 - Math.exp(-dt * 6));
     const p = shown, fold = step(.16, .46, p), colour = step(.42, .78, p), solid = step(.1, .24, p);
@@ -359,22 +370,24 @@ export async function start({ progress, onLost, onStep }) {
     renderer.toneMappingExposure = 1.12 + colour * .1 + night * .06; grade.uniforms.uT.value = time % 10; grade.uniforms.uK.value = .25 + colour * .75; mixc(grade.uniforms.uShade.value, 'shade'); mixc(grade.uniforms.uLight.value, 'light'); bloom.strength = .12 + colour * (.2 + night * .22); U2.uGloss.value = mirror ? colour : 0;
     beams.visible = dust.visible = colour > .02; mixc(beamMat.uniforms.uC.value, 'beam'); beamMat.uniforms.uA.value = colour * (.1 - night * .03); dust.material.opacity = colour * .55; dust.position.set(Math.sin(time * .13) * .12, Math.sin(time * .2) * .08, Math.cos(time * .11) * .1);
 
-    stage.classList.toggle('seen', p > .85); aim(p); const narrow = Math.max(1, 1.62 / camera.aspect), end = step(.72, .95, p); at.sub(to).multiplyScalar(1 + (narrow - 1) * (narrow > 1.3 ? .5 + .2 * step(.12, .46, p) * (1 - end) - .14 * end : .86)).add(to);
-    mx += (mouse.x - mx) * (1 - Math.exp(-dt * 4)); my += (mouse.y - my) * (1 - Math.exp(-dt * 4)); const reach = narrow > 1.3 ? 2.6 : 1.1; const px = (pan * reach + (lite ? 0 : mx * .4)) * end; to.x += px * (narrow > 1.3 ? .95 : .7); camera.position.set(at.x + px * (narrow > 1.3 ? .95 : 1.4), at.y - (lite ? 0 : my * .2 * end), at.z); camera.lookAt(to);
+    stage.classList.toggle('seen', p > .85); stage.classList.toggle('far', me.wide); aim(p); const narrow = Math.max(1, 1.62 / camera.aspect), end = step(.72, .95, p); at.sub(to).multiplyScalar(1 + (narrow - 1) * (narrow > 1.3 ? .5 + .2 * step(.12, .46, p) * (1 - end) - .14 * end : .86)).add(to);
+    mx += (mouse.x - mx) * (1 - Math.exp(-dt * 4)); my += (mouse.y - my) * (1 - Math.exp(-dt * 4)); const reach = narrow > 1.3 ? 2.6 : 1.1; const px = (pan * reach + (lite ? 0 : mx * .4)) * end; to.x += px * (narrow > 1.3 ? .95 : .7); camera.position.set(at.x + px * (narrow > 1.3 ? .95 : 1.4), at.y - (lite ? 0 : my * .2 * end), at.z);
+    { const f = me.update(dt, p > .93, camera.aspect); camera.position.lerp(f.at, me.blend); to.lerp(f.to, me.blend); me.lens(camera.position, to, camera.aspect); } camera.lookAt(to);
     /* fog starts just behind the room, however far the camera had to step back */
     scene.fog.near = camera.position.distanceTo(to) + 9 - colour * 6.2; scene.fog.far = scene.fog.near + 30 - colour * 13;
     const off = 1 - step(.1, .42, p); if (small.matches) camera.setViewOffset(W, Hh, 0, -Hh * (.32 * off - .02 * (1 - off)), W, Hh); else camera.setViewOffset(W, Hh, -W * .235 * off, 0, W, Hh); camera.updateMatrixWorld();
 
     for (const id in things) { const g = things[id], u = g.userData; u.lift += ((hot === id ? 1 : 0) - u.lift) * (1 - Math.exp(-dt * 10)); g.position.y = u.y + u.lift * .07 + (id === 'city' ? Math.sin(time * .8) * .025 : 0); if (id === 'city') g.rotation.y = Math.sin(time * .16) * .3 - .2 + pan * .5; if (id === 'about') g.scale.y = 1 + Math.sin(time * 1.6) * .012;
-      if (!small.matches && p > .85) { v.set(u.mid.x, id === 'city' ? 1.42 : Math.min(u.top + .06, 2.72), u.mid.z).project(camera); const l = links[id], w = l.offsetWidth, x = clamp((v.x + 1) / 2 * W - w / 2, 12, W - w - 12), y = clamp((1 - v.y) / 2 * Hh - l.offsetHeight / 2, 84, Hh - 90); l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; l.style.opacity = Math.abs(v.x) > 1.02 ? 0 : 1; } }
+      if (!small.matches && p > .85) { v.set(u.mid.x, id === 'city' ? 1.42 : Math.min(u.top + .06, 2.72), u.mid.z).project(camera); const l = links[id], w = l.offsetWidth, x = clamp((v.x + 1) / 2 * W - w / 2, 12, W - w - 12), y = clamp((1 - v.y) / 2 * Hh - l.offsetHeight / 2, 84, Hh - 90); l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const gone = Math.abs(v.x) > 1.02 || v.z > 1 || me.acting; l.style.opacity = gone ? 0 : 1; l.style.pointerEvents = gone ? 'none' : ''; } }
     leaves.visible = p > .55; if (leaves.visible) { L.forEach((f, i) => { f.t += f.v * dt; if (f.t > 1) f.t -= 1; const t = f.t; dummy.position.set(f.x + f.dx * t + Math.sin(t * 14 + f.r) * .14, 2.6 - t * 2.58, -2.6 + t * 4.4); dummy.rotation.set(t * 9 + f.r, t * 6, t * 11); dummy.scale.setScalar(f.s * colour * Math.min(1, t * 12, (1 - t) * 12)); dummy.updateMatrix(); leaves.setMatrixAt(i, dummy.matrix); }); leaves.instanceMatrix.needsUpdate = true; }
-    if (Math.abs(p - cast) > .0002 || p > .85) { cast = p; renderer.shadowMap.needsUpdate = true; } renderer.info.reset(); if (mirror && colour > .02) reflect(); composer.render(dt);
+    /* slower machines redraw the shadow and the reflection in turns */
+    const turn = level ? ++odd % 2 : 2; if (Math.abs(p - cast) > .0002 || (p > .85 && turn)) { cast = p; renderer.shadowMap.needsUpdate = true; } renderer.info.reset(); if (mirror && colour > .02 && turn !== 1) reflect(); composer.render(dt);
   }
 
   /* ---------- loop, with a quality step-down for slower machines ---------- */
-  let on = false, raf = 0, last = 0, dead = false, slow = 0, count = 0, level = 0;
+  let on = false, raf = 0, last = 0, dead = false, slow = 0, count = 0;
   const ease = () => { level++; if (level === 1) { renderer.setPixelRatio(1); if (ao) ao.enabled = false; } else { U2.uGloss.value = 0; } W = 0; resize(); };
-  const loop = now => { raf = requestAnimationFrame(loop); const raw = now - last, dt = Math.min(.05, raw / 1000 || .016); last = now; draw(dt); if (raw < 250) { slow += raw; if (++count === 90) { if (slow / count > 30 && level < 1) ease(); slow = count = 0; } } };
+  const loop = now => { raf = requestAnimationFrame(loop); const raw = now - last, dt = Math.min(.05, raw / 1000 || .016); last = now; draw(dt); if (raw < 250) { slow += raw; if (++count === 45) { if (slow / count > 24 && level < 1) ease(); slow = count = 0; } } };
   const toggle = () => { const go = on && !document.hidden && !dead; if (go && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!go) { cancelAnimationFrame(raf); raf = 0; } };
   /* the room is drawn into the composer's buffer, so compile for that: the screen would need other shaders */
   for (const t of [false, true]) { mats.forEach(m => { m.transparent = t; m.needsUpdate = true; }); renderer.setRenderTarget(composer.readBuffer); const made = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await made; await beat(t ? .6 : .5); }
@@ -382,4 +395,5 @@ export async function start({ progress, onLost, onStep }) {
   const gl = renderer.getContext(); for (const k of [.06, .2, .5, .8, 1]) { shown = k; draw(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); await beat(.6 + k * .4); }
   shown = progress(); draw(.016);
   new IntersectionObserver(es => { on = es[0].isIntersecting; toggle(); }).observe(stage); document.addEventListener('visibilitychange', toggle); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; toggle(); onLost(); });
+  return me;
 }
