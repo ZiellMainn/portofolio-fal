@@ -373,7 +373,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css?v=6">
+<link rel="stylesheet" href="explore.css?v=7">
 </head>
 <body>
 <nav aria-label="Main">
@@ -1075,7 +1075,7 @@ if(!RM&&matchMedia('(pointer:fine)').matches){document.querySelectorAll('.magnet
   b.addEventListener('mouseleave',()=>b.style.transform='')})}
 
 /* scale frames */
-function fitAll(){document.querySelectorAll('.view.on .fit').forEach(f=>{const w=+f.dataset.w;const avail=f.parentElement.clientWidth-(innerWidth<560?4:40);f.style.zoom=Math.min(1,avail/w)})}
+function fitAll(){document.querySelectorAll('.view.on .fit').forEach(f=>{const w=+f.dataset.w;const avail=f.parentElement.clientWidth-(innerWidth<560?4:40);const h=+f.dataset.h;const tall=f.closest('.tale-on')&&matchMedia('(min-width:981px) and (min-height:560px)').matches?(innerHeight-(h>400?140:250))/h:1;f.style.zoom=Math.min(1,avail/w,tall)})}
 addEventListener('resize',fitAll);fitAll();
 
 /* prototypes */
@@ -1087,6 +1087,7 @@ document.querySelectorAll('.demo').forEach(demo=>{
   function go(n){i=(n+screens.length)%screens.length;screens.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('prev',k<i)});btns.forEach((b,k)=>b.classList.toggle('on',k===i));screens[i].dispatchEvent(new Event('enter'));if(auto&&visible)tick()}
   function tick(){clearTimeout(timer);hint.classList.remove('run');void hint.offsetWidth;hint.classList.add('run');timer=setTimeout(()=>go(i+1),3600)}
   function stop(){auto=false;clearTimeout(timer);hint.classList.remove('run');htxt.textContent='Your turn: click inside the screen'}
+  demo.show=n=>{auto=false;clearTimeout(timer);hint.classList.remove('run');if(n!==i)go(n)};
   demo.querySelector('.viewport').addEventListener('pointerdown',stop);
   demo.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>go(+el.dataset.go)));
   new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;if(visible&&auto)tick();else clearTimeout(timer)}),{threshold:.4}).observe(demo);
@@ -1157,6 +1158,7 @@ const GALLERY={
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
-<script src="explore.js?v=7"></script>
+<script src="story.js?v=1"></script>
+<script src="explore.js?v=8"></script>
 </body>
 </html>

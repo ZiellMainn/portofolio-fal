@@ -51,7 +51,7 @@ function swap(id, sub) {
   const dock = $('#dock'), proj = v.classList.contains('project'); dock.classList.toggle('on', proj);
   if (proj) { const a = neighbour(id, -1), b = neighbour(id, 1); dock.innerHTML = `<a href="#${a.id}" aria-label="Previous: ${a.name}">${arrowL}<span>${a.name}</span></a><a href="#shelf">Shelf</a><a href="#${b.id}" aria-label="Next: ${b.name}"><span>${b.name}</span>${arrowR}</a>`; }
   document.body.classList.toggle('away', id !== 'room'); document.body.classList.toggle('bare', ['room', 'shelf', 'city'].includes(id)); $('footer').hidden = document.body.classList.contains('bare');
-  dispatchEvent(new Event('resize')); showing[id]?.(sub);
+  dispatchEvent(new Event('resize')); dispatchEvent(new CustomEvent('page', { detail: v })); showing[id]?.(sub);
 }
 let from = null;
 function go() {
@@ -246,6 +246,7 @@ if (root.classList.contains('room3d')) { let begun = false; showing.room = () =>
     ['parkirku', 'I did UX and front end in a team', [['bike', 'Full car parks'], ['check', 'Task analysis'], ['code', 'Bootstrap']], 'Watch what people do first. Then draw the page.'],
     ['ruang-uas', 'I made it for myself', [['book', 'Finals week'], ['chat', 'Plain words'], ['check', 'Quizzes']], 'I am the harshest user I have ever designed for.'],
     ['ketiban-proyek', 'I designed and built it', [['team', 'Hackathon team'], ['check', 'Checklists'], ['data', 'Supabase live']], 'One tick on every phone beats ten "is it done yet?" texts.']];
+  CRAFT.forEach(([id, , , line]) => $$(`[data-learned="${id}"]`).forEach(p => p.textContent = line));
   const craft = $('#craft'), bag = $('.bag', craft), ins = $('.ins', craft), out = $('.out', craft), bubble = $('.bubble', craft); $('.learned .walker', craft).classList.add('hi');
   const item = b => `<span class="item" style="--bc:${b.c};--bi:${b.i}">${b.art}</span>`;
   const make = (n, play) => { const [id, role, parts, line] = CRAFT[n], b = BOOKS.find(x => x.id === id), from = bag.children[n].getBoundingClientRect(); [...bag.children].forEach((el, i) => el.setAttribute('aria-pressed', i === n));
