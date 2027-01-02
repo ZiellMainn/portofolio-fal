@@ -4,17 +4,18 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TAU = Math.PI * 2;
 const ease = k => k * k * (3 - 2 * k), turnTo = (a, b) => ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI;
 
 /* ---------- where feet can go ---------- */
-const R = .2, WEST = -3.7, EAST = 3.7, NORTH = -1.95, SOUTH = 2.1;
-const ROUND = [[-1.62, .1, .27], [3.62, -1.05, .28], [-2.95, .75, .46], [2.85, .7, .6], [2.1, -.62, .3], [1.62, 1.12, .44], [-3.55, -.55, .26], [0, .55, .62]];
-const BLOCK = [[-1.65, 1.65, -3, -1.075], [1.6, 3.9, -3, -1.6], [3.36, 4, -3, -.8], [-4, -2.15, -3, -1.75]];
+const R = .2, WEST = -6.7, EAST = 6.7, NORTH = -4.4, SOUTH = 3.35;
+const ROUND = [[2.72, -2.25, .27], [-6.55, -2.15, .26], [-5.15, 2.8, .46], [-3.5, 2.25, .62], [-4.9, -.55, .3], [3.3, 2.45, .44], [-2.05, -2.85, .26], [0, .3, .62], [-2.6, -.4, .1], [2.6, -.4, .1], [6.55, .15, .15], [-6.6, 2.2, .15], [-2.25, -2.1, .14]];
+/* walls first, then furniture; the gap in the north wall leads to the veranda */
+const BLOCK = [[-9, -1.5, -9, -3.5], [1.5, 9, -9, -3.5], [-9, -4.7, -4, -2.78], [-4.5, -2.55, -4, -3.1], [-2.66, -2.54, -4, -2.5], [2.54, 2.66, -4, -2.5], [3.1, 6.4, -4, -2.42], [6.42, 9, -2.24, -.46], [3.85, 5.55, .72, 2.18], [-4.98, -4.52, .55, 1.95]];
 /* where I stand to open each thing */
-const SPOT = { shelf: [-3.2, -1.25], evanthe: [-2.35, -1.2], 'coffee-kos': [-1.1, -.7], 'kkb-hub': [0, -.7], 'ruang-uas': [.85, -.7], lamp: [1.5, -.78], 'evanthe-panel': [-1.62, .72], 'evanthe-site': [2.55, -1.3], 'gold-signal': [3.1, -1.33],
-  'ketiban-proyek': [2.85, -.9], visual: [3.3, -.15], models: [1.95, .02], parkirku: [2.5, 1.65], about: [1.5, 1.86], city: [0, 1.6], 'lof-filkom': [-2.5, 1.5], contact: [-3, -.4] };
+const SPOT = { shelf: [-3.65, -2.6], evanthe: [-5.9, -2.3], 'coffee-kos': [3.6, -2.05], 'kkb-hub': [4.75, -2.05], 'ruang-uas': [5.6, -2.05], lamp: [6.15, -2.05], 'evanthe-panel': [2.8, -1.65], 'evanthe-site': [6.05, -1.65], 'gold-signal': [6.05, -.85],
+  'ketiban-proyek': [5.6, -1.3], visual: [-5.75, -.1], models: [-4.7, .1], parkirku: [-2.95, 3.2], about: [2.75, 3.05], city: [0, 1.35], 'lof-filkom': [-5.9, 2.75], contact: [-1.55, -2.5] };
 
 const free = (x, z, pad = R - .01) => x >= WEST && x <= EAST && z >= NORTH && z <= SOUTH && ROUND.every(([a, b, r]) => Math.hypot(x - a, z - b) >= r + pad) && BLOCK.every(([a, b, c, d]) => x < a - pad || x > b + pad || z < c - pad || z > d + pad);
 /* push a point out of whatever it is standing in */
 export const slide = (x, z) => { for (let i = 0; i < 6; i++) { for (const [a, b, r] of ROUND) { const dx = x - a, dz = z - b, d = Math.hypot(dx, dz) || .001; if (d < r + R) { x = a + dx / d * (r + R); z = b + dz / d * (r + R); } }
-  for (const [a, b, , d] of BLOCK) if (x > a - R && x < b + R && z < d + R) { const out = [x - a + R, b + R - x, d + R - z], k = out.indexOf(Math.min(...out)); if (k === 0) x = a - R; else if (k === 1) x = b + R; else z = d + R; }
+  for (const [a, b, c, d] of BLOCK) if (x > a - R && x < b + R && z > c - R && z < d + R) { const out = [x - a + R, b + R - x, d + R - z, z - c + R], k = out.indexOf(Math.min(...out)); if (k === 0) x = a - R; else if (k === 1) x = b + R; else if (k === 2) z = d + R; else z = c - R; }
   x = clamp(x, WEST, EAST); z = clamp(z, NORTH, SOUTH); } return [x, z]; };
 const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .05); for (let i = 1; i < n; i++) if (!free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, R - .03)) return false; return true; };
 /* shortest way over a 10 cm grid, then pulled straight */
@@ -24,7 +25,7 @@ const cell = ([x, z]) => { let best = 0, near = 1e9; open.forEach((o, i) => { if
 export function route(from, goal) {
   goal = slide(...goal); if (!free(...goal, R - .03)) { const i = cell(goal); goal = [WEST + i % NX * STEP, NORTH + Math.floor(i / NX) * STEP]; } if (clear(from, goal)) return [goal];
   const end = cell(from), start = cell(goal), cost = new Float32Array(NX * NZ).fill(1e9), next = new Int32Array(NX * NZ).fill(-1), queue = [start]; cost[start] = 0;
-  while (queue.length) { const i = queue.shift(), x = i % NX, z = Math.floor(i / NX); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const u = x + a, w = z + b, j = w * NX + u; if ((!a && !b) || u < 0 || w < 0 || u >= NX || w >= NZ || !open[j]) continue; const c = cost[i] + Math.hypot(a, b); if (c < cost[j] - 1e-4) { cost[j] = c; next[j] = i; queue.push(j); } } }
+  for (let n = 0; n < queue.length; n++) { const i = queue[n], x = i % NX, z = Math.floor(i / NX); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const u = x + a, w = z + b, j = w * NX + u; if ((!a && !b) || u < 0 || w < 0 || u >= NX || w >= NZ || !open[j]) continue; const c = cost[i] + Math.hypot(a, b); if (c < cost[j] - 1e-4) { cost[j] = c; next[j] = i; queue.push(j); } } }
   const way = []; for (let i = end; i !== -1; i = next[i]) way.push([WEST + i % NX * STEP, NORTH + Math.floor(i / NX) * STEP]); way.push(goal);
   const path = []; let at = from; for (let i = 0; i < way.length;) { let far = i; for (let j = way.length - 1; j > i; j--) if (clear(at, way[j])) { far = j; break; } at = way[far]; path.push(at); i = far + 1; } return path;
 }
@@ -80,10 +81,10 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
   /* soft contact shade under the shoes, and dust that each step kicks up */
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), new THREE.MeshBasicMaterial({ map: kit.picture(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(38,18,8,.75)'); g.addColorStop(.45, 'rgba(38,18,8,.35)'); g.addColorStop(1, 'rgba(38,18,8,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = .031; scene.add(shade);
   const PUFF = 24, puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.03, 1), new THREE.MeshLambertMaterial({ color: '#F3DDBB', transparent: true, opacity: .4, depthWrite: false }), PUFF), fly = Array.from({ length: PUFF }, () => ({ t: 1 })), bit = new THREE.Object3D(); puffs.frustumCulled = false; scene.add(puffs); let puff = 0, foot = 0;
-  let x = -1.15, z = 1.55, face = .25, pace = 0, phase = 0, here = 0, time = 0, follow = false, blend = 0, yaw = 0, side = 0, near = null, path = null, left = 0, goal = null, act = null, greet = 0, reach = 0, settled = 0;
+  let x = -1.5, z = 2.3, face = .25, pace = 0, phase = 0, here = 0, time = 0, follow = false, blend = 0, yaw = 0, side = 0, near = null, path = null, left = 0, goal = null, act = null, greet = 0, reach = 0, settled = 0;
   const stick = { x: 0, y: 0 }, keys = new Set(), at = V(), to = V(), mid = V(), shot = V(), from = V();
   const halt = () => { path = null; goal = null; };
-  const send = (point, id = null) => { path = route([x, z], point); let l = 0, a = [x, z]; for (const b of path) { l += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } left = l / 2.7 + .8; goal = id; follow = true; };
+  const send = (point, id = null) => { path = route([x, z], point); let l = 0, a = [x, z]; for (const b of path) { l += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } left = l / 3.2 + .8; goal = id; follow = true; };
   const reached = id => { halt(); act = { id, k: 0, out: false }; pace = 0; };
 
   const api = {
@@ -104,8 +105,8 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
 
       /* steering: keys and stick are relative to the camera */
       let sx = stick.x + (keys.has('r') - keys.has('l')), sz = stick.y + (keys.has('d') - keys.has('u')), want = 0; const size = Math.hypot(sx, sz), turned = yaw + side;
-      if (size > .12 && here === 1 && !act) { halt(); follow = true; const k = Math.min(1, size) / size, c = Math.cos(turned), s = Math.sin(turned), dx = (sx * c + sz * s) * k, dz = (sz * c - sx * s) * k; want = 2.15 * Math.min(1, size); pace += (want - pace) * (1 - Math.exp(-dt * 10)); const q = slide(x + dx * pace * dt, z + dz * pace * dt); if (free(...q, R - .03)) [x, z] = q; else pace *= .5; face += turnTo(face, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 12)); }
-      else if (path && !act) { want = 2.7; pace += (want - pace) * (1 - Math.exp(-dt * 9)); left -= dt; let go = pace * dt; while (go > 0 && path.length) { const [a, b] = path[0], d = Math.hypot(a - x, b - z); if (d > .01) face += turnTo(face, Math.atan2(a - x, b - z)) * (1 - Math.exp(-dt * 11)); if (d <= go) { x = a; z = b; go -= d; path.shift(); } else { x += (a - x) / d * go; z += (b - z) / d * go; go = 0; } }
+      if (size > .12 && here === 1 && !act) { halt(); follow = true; const k = Math.min(1, size) / size, c = Math.cos(turned), s = Math.sin(turned), dx = (sx * c + sz * s) * k, dz = (sz * c - sx * s) * k; want = 2.5 * Math.min(1, size); pace += (want - pace) * (1 - Math.exp(-dt * 10)); const q = slide(x + dx * pace * dt, z + dz * pace * dt); if (free(...q, R - .03)) [x, z] = q; else pace *= .5; face += turnTo(face, Math.atan2(dx, dz)) * (1 - Math.exp(-dt * 12)); }
+      else if (path && !act) { want = 3.2; pace += (want - pace) * (1 - Math.exp(-dt * 9)); left -= dt; let go = pace * dt; while (go > 0 && path.length) { const [a, b] = path[0], d = Math.hypot(a - x, b - z); if (d > .01) face += turnTo(face, Math.atan2(a - x, b - z)) * (1 - Math.exp(-dt * 11)); if (d <= go) { x = a; z = b; go -= d; path.shift(); } else { x += (a - x) / d * go; z += (b - z) / d * go; go = 0; } }
         if (left < 0 && path.length) { [x, z] = path.at(-1); path = []; } if (!path.length) goal ? reached(goal) : halt(); }
       else pace += -pace * (1 - Math.exp(-dt * 12));
       mark.material.opacity = Math.max(0, mark.material.opacity - dt * (path && !goal ? .25 : 3)); mark.scale.setScalar(1 + Math.sin(time * 7) * .1);
@@ -131,14 +132,14 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
       fly.forEach((q, i) => { q.t = Math.min(1, q.t + dt * 1.9); const g = q.t < 1 ? Math.sin(Math.sqrt(q.t) * Math.PI) * q.s : 0; bit.position.set((q.x || 0) + Math.sin(q.a || 0) * q.t * .2, .05 + q.t * .09, (q.z || 0) + Math.cos(q.a || 0) * q.t * .2); bit.scale.setScalar(g); bit.updateMatrix(); puffs.setMatrixAt(i, bit.matrix); }); puffs.instanceMatrix.needsUpdate = true;
 
       /* camera: always from the open side of the room, leaning away from the city and towards the side walls */
-      const tall = aspect < .8, far = tall ? 4.5 : 3.25, lean = (z < .3 ? .8 * Math.exp(-x * x / .9) : 0) - .42 * clamp((x - 2.7) / .6, 0, 1) + .36 * clamp((-2.6 - x) / .6, 0, 1); side += (lean - side) * (1 - Math.exp(-dt * 2.2)); const q = yaw + side;
-      from.set(clamp(x + Math.sin(q) * far, -3.72, 3.72), tall ? 2.25 : 1.95, z + Math.cos(q) * far); shot.set(x - Math.sin(q) * .5, tall ? .72 : .92, z - Math.cos(q) * .5); const k = 1 - Math.exp(-dt * 5); if (blend < .01) { at.copy(from); to.copy(shot); } else { at.lerp(from, k); to.lerp(shot, k); }
+      const tall = aspect < .8, far = tall ? 4.5 : 3.25, lean = (z < .1 && z > -2.6 ? .8 * Math.exp(-x * x / .9) : 0) - .62 * clamp((x - 5) / .9, 0, 1) * clamp((.6 - z) / 1.2, 0, 1) + .62 * clamp((-4.4 - x) / 1.1, 0, 1) * clamp((z + 2.2) / 1, 0, 1) * clamp((2.3 - z) / .7, 0, 1) + .5 * (clamp((x - 4.6) / 1.2, 0, 1) - clamp((-4.4 - x) / 1.2, 0, 1)) * clamp((z - 1.5) / .9, 0, 1); side += (lean - side) * (1 - Math.exp(-dt * 2.2)); const q = yaw + side;
+      from.set(clamp(x + Math.sin(q) * far, -6.72, 6.72), tall ? 2.25 : 1.95, z + Math.cos(q) * far); const edge = 6.7 - 1.7 * clamp((z - 1.1) / .9, 0, 1); shot.set(clamp(x - Math.sin(q) * .5, -edge, edge), tall ? .72 : .92, z - Math.cos(q) * .5); const k = 1 - Math.exp(-dt * 5); if (blend < .01) { at.copy(from); to.copy(shot); } else { at.lerp(from, k); to.lerp(shot, k); }
       blend += ((follow && here > .9 ? 1 : 0) - blend) * (1 - Math.exp(-dt * 2.6)); if (blend > .999) blend = 1; if (blend < .001) blend = 0;
       return { at, to };
     },
     /* the lean-in is laid over whatever the camera was doing */
     lens(pos, aim, aspect) { if (!act) return; const u = things[act.id].userData, e = ease(act.k) * (act.id === 'lamp' ? .35 : 1), dx = x - mid.x, dz = z - mid.z, d = Math.hypot(dx, dz) || 1, wide = Math.min(.75, Math.max(u.box.max.x - u.box.min.x, u.box.max.y - u.box.min.y) / 2), off = (wide * 1.35 + .5) * (aspect < .8 ? 1.5 : 1), lift = Math.sin(e * Math.PI) * .45;
-      shot.set(mid.x + dx / d * off, mid.y + .22, mid.z + dz / d * off); pos.lerp(shot, e); pos.x += dz / d * lift; pos.z -= dx / d * lift * .4; pos.x = clamp(pos.x, -3.85, 3.85); aim.lerp(mid, e); }
+      shot.set(mid.x + dx / d * off, mid.y + .22, mid.z + dz / d * off); pos.lerp(shot, e); pos.x += dz / d * lift; pos.z -= dx / d * lift * .4; pos.x = clamp(pos.x, -6.85, 6.85); aim.lerp(mid, e); }
   };
   return api;
 }
