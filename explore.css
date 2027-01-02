@@ -278,6 +278,7 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
 @media (max-height:500px) and (max-width:980px){.room3d .hero-foot p{display:none}}
 @media (min-height:501px) and (max-height:720px) and (max-width:980px){.room3d .hero-in{padding-top:94px}}
 @media (max-height:500px) and (max-width:980px) and (orientation:landscape){.room3d .hello{margin-bottom:2px}.room3d .hero-foot{margin-top:2px}.chapter{left:auto;right:24px;bottom:20px;transform:none}.chapter>i{display:none}}
+@media (max-width:560px){.count{padding:0 88px}#wedding .live-in{aspect-ratio:2/3}}
 @media (max-width:359px){.room3d .hero-foot .btn{padding:12px;font-size:.875rem}}
 @media (prefers-reduced-motion:reduce){.spot{animation:none}}
 /* the demo gets the wide column on whichever side it sits */
