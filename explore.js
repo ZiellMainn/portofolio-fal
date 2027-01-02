@@ -189,13 +189,16 @@ wide.onclick = () => { if (!me) return; me.overview(!me.wide); };
 const stop = () => { cancelAnimationFrame(tour); tour = 0; };
 const build = (ms, keyboard) => { stop(); const a = p, t0 = performance.now(); const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); p = a + (1 - a) * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); sync(); if (k < 1) tour = requestAnimationFrame(f); else { tour = 0; if (keyboard) objs.firstElementChild.focus({ preventScroll: true }); } }; tour = requestAnimationFrame(f); };
 $('#enter').onclick = e => build(6500, !e.detail); $('button', chapter).onclick = e => close ? me.visit(close) : build(500, !e.detail);
-/* until the room is ready the hamster answers every scroll, so nobody thinks the page is stuck */
-const loading = $('#loading'), hamster = $('.hamster', loading), seeds = $$('.seeds i', loading), say = $('p', loading), SAYS = ['Unpacking the studio', 'Putting up the walls', 'Hanging the lights', 'Cheeks full, come in']; let fed = 0, target = 0, poked = 0;
-seeds.forEach((s, i) => s.style.setProperty('--x', (3.5 - i) * 25 + 'px'));
+/* until the room is ready the tree answers every scroll, so nobody thinks the page is stuck */
+const loading = $('#loading'), tree = $('.tree', loading), say = $('p', loading), SAYS = ['Unpacking the studio', 'Putting up the walls', 'Hanging the lights', 'Here comes the wind']; let fed = 0, target = 0, poked = 0;
+const sprout = (cls, v) => { const i = document.createElement('i'); i.className = cls; i.innerHTML = '<svg><use href="#maple"/></svg>'; for (const k in v) i.style.setProperty('--' + k, v[k]); tree.append(i); return i; };
+const FALL = ['#B4472A', '#DE9A30', '#CF6A2C', '#8B2F2F', '#D9822B']; /* leaves sit in a spiral, so the crown fills from the middle outwards */
+const leaves = Array.from({ length: 72 }, (_, i) => { const a = i * 2.4, r = Math.sqrt((i + .5) / 72), j = Math.sin(i * 12.9) * 6; return sprout('', { x: 140 + Math.cos(a) * r * 112 + j + 'px', y: 108 + Math.sin(a) * r * 84 - j + 'px', c: FALL[(i * 7 + (i >> 2)) % 5], r: Math.cos(a) * r * 95 + j * 4 + 'deg', s: .8 + (i * 5 % 7) / 16, d: i % 9 * 35 + 'ms', w: -150 + i * 37 % 260 + 'px' }); });
+[[70, 130, 0], [196, 120, 1.3], [118, 150, 2.4]].forEach(([x, y, d], i) => sprout('drop', { x: x + 'px', y: y + 'px', c: FALL[i], d: d + 's', w: 268 - y + 'px' }));
 const busy = () => root.classList.contains('busy');
 const talk = () => { if (!poked) say.textContent = SAYS[fed === 8 ? 3 : fed > 5 ? 2 : fed > 3 ? 1 : 0]; };
-const poke = () => { if (poked || fed === 8) return; say.textContent = 'One moment, mouth full'; hamster.animate({ transform: ['none', 'rotate(-7deg)', 'rotate(7deg)', 'rotate(-4deg)', 'none'] }, 420); poked = setTimeout(() => { poked = 0; talk(); }, 1400); };
-const feed = () => { if (fed >= target) return; seeds[fed++].classList.add('eaten'); talk(); $('img', hamster).style.setProperty('--row', fed < 2 ? 0 : fed < 5 ? 1 : fed < 8 ? 2 : 3); };
+const poke = () => { if (poked || fed === 8) return; say.textContent = 'One moment, still growing'; tree.animate({ transform: ['none', 'rotate(-7deg)', 'rotate(7deg)', 'rotate(-4deg)', 'none'] }, 420); poked = setTimeout(() => { poked = 0; talk(); }, 1400); };
+const feed = () => { if (fed >= target) return; leaves.slice(fed * 9, ++fed * 9).forEach(l => l.classList.add('on')); talk(); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const nudge = d => { if (busy()) return poke(); stop(); p = Math.min(1, Math.max(0, p + d)); if (p > .9 && p < 1) { if (d > 0) return build(600); p = .9; } sync(); }; /* past .9 the room always finishes: I only walk in once it is done */
 studio.addEventListener('wheel', e => { if (root.classList.contains('room3d')) { e.preventDefault(); nudge(e.deltaY / 3200); } }, { passive: false });
@@ -206,7 +209,7 @@ sync();
 if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
   import('./studio.js?v=4').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
     me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
-    await wait(380); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); $('img', hamster).style.setProperty('--row', 4); hamster.classList.add('full'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
+    await wait(800); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); tree.classList.add('blow'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 
 /* ---------- about: walking through the years ---------- */
 { const trail = $('#trail'), road = $('ol', trail), stops = $$('li', road), walker = $('.walker', trail), [prev, next] = $$('.gait button', trail), count = $('.gait span', trail); let here = -1, was = 0, rest = 0, tween = 0;
