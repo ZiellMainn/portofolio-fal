@@ -35,6 +35,9 @@ const TALES = {
   'gold-signal': [['One question first', 'Is there anything to do right now? The app answers that before anything else.'],
     ['What is still missing', 'It checks eight conditions and lists the missing ones in plain language.'],
     ['Phone or desktop', 'Each has its own layout, and there are six colour themes to pick from.']],
+  'wedding': [['Break the seal', 'The invitation starts closed, with the guest\'s name on it. Press the wax seal and the silk curtains open.'],
+    ['Cross the lake', 'Every part sits in one painted lake. Keep scrolling and the day slowly turns into night.'],
+    ['Say you are coming', 'The day, the dress colours and the countdown come first. Then a paper scroll unrolls with the RSVP form.']],
   'ketiban-proyek': [['A list for each role', 'Everyone opens the board and sees what is theirs to do.'],
     ['One tick, every phone', 'Progress is shared as it happens. Tick something here and watch the bar move.'],
     ['Talk next to the work', 'Chat, photos and documents sit beside the checklist.']]

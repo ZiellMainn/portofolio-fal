@@ -25,6 +25,8 @@ const BOOKS = [
     art: art('<circle cx="50" cy="50" r="36"/><path d="M42 26h16v16h16v16H58v16H42V58H26V42h16z" fill="#E5484D" stroke="none"/><path d="M50 6v8M50 86v8M6 50h8M86 50h8"/>') },
   { id: 'gold-signal', cat: 'Products', name: 'Gold Signal', sub: 'Wait, or act?', c: '#2B2414', i: '#F2CF7E', k: '#30280F', w: '#D9AE4C',
     art: art('<path d="M10 86h80M22 72V50M22 78v-6M40 66V36M58 58V28M76 44V12"/><path d="M17 54h10v14H17zM35 42h10v18H35zM53 34h10v16H53zM71 18h10v18H71z" fill="currentColor"/><path d="m12 40 22-14 18-8 32-12" stroke="#E0714E"/>') },
+  { id: 'wedding', cat: 'Products', name: 'Wedding invitation', sub: 'Break the seal to open', c: '#E9E5DB', i: '#26221D', k: '#35302A', w: '#DCC188',
+    art: art('<path d="M12 28h76v50H12zM12 28l38 30 38-30M12 78l28-28M88 78 60 50"/><circle cx="50" cy="56" r="12" fill="#26221D" stroke="#B88A35" stroke-width="2.5"/><path d="M50 62c-9-6-5-11 0-7 5-4 9 1 0 7z" fill="#DCB765" stroke="none"/>') },
   { id: 'lof-filkom', cat: 'Campus', name: 'LOF-FILKOM', sub: 'Lost, found, proven', c: '#F6E2C6', i: '#2F3F8F', k: '#43312A', w: '#F3B49C',
     art: art('<circle cx="34" cy="34" r="18"/><circle cx="34" cy="34" r="6" fill="#F26B5B" stroke="none"/><path d="m47 47 36 36M70 70l9-9M78 78l7-7"/><path d="M66 22h20M66 32h12" stroke="#F26B5B"/>') },
   { id: 'parkirku', cat: 'Campus', name: 'ParkirKu', sub: 'Straight to a free spot', c: '#3E6B4C', i: '#EAF4DF', k: '#223A2A', w: '#B4D39B',
@@ -207,7 +209,7 @@ $('[data-obj="lamp"]').onclick = () => $('#theme').click();
 const fallback = () => { stop(); me = null; root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
 if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
-  import('./studio.js?v=6').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+  import('./studio.js?v=7').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
     me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
     await wait(800); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); tree.classList.add('blow'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 
@@ -242,6 +244,7 @@ if (root.classList.contains('room3d')) { let begun = false; showing.room = () =>
     ['evanthe-panel', 'I designed and built it', [['bell', 'Announcements'], ['brush', 'Visual builder'], ['code', 'Edge Functions']], 'Build the tool well and nobody else has to touch the code.'],
     ['models', 'I modelled and animated', [['cube', 'Blockbench'], ['bone', 'Blender rigs'], ['code', 'Three.js']], 'Nothing teaches you weight like making a hamster sit down.'],
     ['gold-signal', 'I designed and built it', [['chart', 'Price feed'], ['check', '8 conditions'], ['find', '1 question']], 'One clear answer beats a wall of charts.'],
+    ['wedding', 'I designed and built it', [['brush', 'Blender art'], ['code', 'WebGL silk'], ['bell', 'Countdown']], 'Let people open something themselves, and they slow down to read it.'],
     ['lof-filkom', 'I did UI and front end in a team', [['find', 'Lost things'], ['lock', 'Hidden details'], ['brush', 'Figma']], 'The right question can prove who the owner is.'],
     ['parkirku', 'I did UX and front end in a team', [['bike', 'Full car parks'], ['check', 'Task analysis'], ['code', 'Bootstrap']], 'Watch what people do first. Then draw the page.'],
     ['ruang-uas', 'I made it for myself', [['book', 'Finals week'], ['chat', 'Plain words'], ['check', 'Quizzes']], 'I am the harshest user I have ever designed for.'],

@@ -9,7 +9,7 @@ const ROUND = [[2.72, -2.25, .27], [-6.55, -2.15, .26], [-5.15, 2.8, .46], [-3.5
 /* walls first, then furniture; the gap in the north wall leads to the veranda */
 const BLOCK = [[-9, -1.5, -9, -3.5], [1.5, 9, -9, -3.5], [-9, -4.7, -4, -2.78], [-4.5, -2.55, -4, -3.1], [-2.66, -2.54, -4, -2.5], [2.54, 2.66, -4, -2.5], [3.1, 6.4, -4, -2.42], [6.42, 9, -2.24, -.46], [3.85, 5.55, .72, 2.18], [-4.98, -4.52, .55, 1.95]];
 /* where I stand to open each thing */
-const SPOT = { shelf: [-3.65, -2.6], evanthe: [-5.9, -2.3], 'coffee-kos': [3.6, -2.05], 'kkb-hub': [4.75, -2.05], 'ruang-uas': [5.6, -2.05], lamp: [6.15, -2.05], 'evanthe-panel': [2.8, -1.65], 'evanthe-site': [6.05, -1.65], 'gold-signal': [6.05, -.85],
+const SPOT = { shelf: [-3.65, -2.6], evanthe: [-5.9, -2.3], 'coffee-kos': [3.6, -2.05], 'kkb-hub': [4.75, -2.05], 'ruang-uas': [5.6, -2.05], lamp: [6.15, -2.05], 'evanthe-panel': [2.8, -1.65], 'evanthe-site': [6.05, -1.65], 'gold-signal': [6.05, -.85], wedding: [5.3, 2.5],
   'ketiban-proyek': [5.6, -1.3], visual: [-5.75, -.1], models: [-4.7, .1], parkirku: [-2.95, 3.2], about: [2.75, 3.05], city: [0, 1.35], 'lof-filkom': [-5.9, 2.75], contact: [-1.55, -2.5] };
 
 const free = (x, z, pad = R - .01) => x >= WEST && x <= EAST && z >= NORTH && z <= SOUTH && ROUND.every(([a, b, r]) => Math.hypot(x - a, z - b) >= r + pad) && BLOCK.every(([a, b, c, d]) => x < a - pad || x > b + pad || z < c - pad || z > d + pad);

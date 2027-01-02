@@ -373,7 +373,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css?v=11">
+<link rel="stylesheet" href="explore.css?v=12">
 </head>
 <body>
 <nav aria-label="Main">
@@ -440,6 +440,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a href="#coffee-kos" data-obj="coffee-kos">Coffee Kos</a>
     <a href="#kkb-hub" data-obj="kkb-hub">KKB-HUB</a>
     <a href="#gold-signal" data-obj="gold-signal">Gold Signal</a>
+    <a href="#wedding" data-obj="wedding">Wedding invitation</a>
     <a href="#lof-filkom" data-obj="lof-filkom">LOF-FILKOM</a>
     <a href="#parkirku" data-obj="parkirku">ParkirKu</a>
     <a href="#ruang-uas" data-obj="ruang-uas">Ruang UAS</a>
@@ -925,6 +926,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="msec"><h4>Shots from the Evanthe film</h4><p>One minute about friends growing old together. The scenes were filmed in game, and Blender carries you from one to the next. Shown here at half speed.</p>
         <div class="films"><figure><video src="img/motion/rings.mp4" poster="img/motion/rings.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Clock rings: Time skips ahead"></video><figcaption><b>Clock rings</b>Time skips ahead</figcaption></figure><figure><video src="img/motion/ice.mp4" poster="img/motion/ice.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Ice: The memory cracks and falls away"></video><figcaption><b>Ice</b>The memory cracks and falls away</figcaption></figure><figure><video src="img/motion/eye.mp4" poster="img/motion/eye.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Through the eye: Into what someone else saw"></video><figcaption><b>Through the eye</b>Into what someone else saw</figcaption></figure><figure><video src="img/motion/logo.mp4" poster="img/motion/logo.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Title: Gold petals gather into the name"></video><figcaption><b>Title</b>Gold petals gather into the name</figcaption></figure></div></div>
     </article>
+
+    <!-- WEDDING INVITATION -->
+    <article class="view project reveal" id="wedding" data-title="Wedding invitation" style="--d:#E2DED5;--n:#211F1C">
+      <div class="info">
+        <div class="tags"><span class="tag live">Live</span><span class="tag">Prototype</span><span class="tag">In Malay</span></div>
+        <h3>Wedding invitation</h3>
+        <p class="lede">A wedding invitation you open like the real thing. Break the wax seal, the silk curtains part, and you cross a misty lake to reach the date, the venue, the gallery and the RSVP. Day turns to night as you scroll.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Designer and developer</dd></div>
+          <div><dt>Built</dt><dd>Silk that moves, a name for every guest, countdown, photo gallery, RSVP form. The replies stay on the guest's own device for now</dd></div>
+          <div><dt>Stack</dt><dd>JavaScript, WebGL, Three.js, Blender</dd></div>
+        </dl>
+        <a class="plink" href="https://ziellmainn.github.io/wedding-invitation/" target="_blank" rel="noopener">Open the invitation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <div class="demo-live" data-src="https://ziellmainn.github.io/wedding-invitation/?to=My+portfolio+visitor" data-url="wedding-invitation" data-name="Wedding invitation" style="--glow:#C49A45"></div>
+    </article>
 <div class="dock" id="dock" role="navigation" aria-label="Turn the page"></div>
 
 <section class="view page" id="visual" data-title="Visual design">
@@ -1203,8 +1220,8 @@ for(const b of btns)b.onclick=()=>{speak(b.dataset.lang);try{localStorage.setIte
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent=document.getElementById('contact').lang==='id'?'Email tersalin':'Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
-<script src="story.js?v=2"></script>
+<script src="story.js?v=3"></script>
 <script src="order.js?v=2"></script>
-<script src="explore.js?v=10"></script>
+<script src="explore.js?v=11"></script>
 </body>
 </html>
