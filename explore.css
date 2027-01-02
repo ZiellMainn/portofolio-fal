@@ -413,3 +413,42 @@ img.avatar{object-fit:cover;background:#F2C879}
   .learned .walker{--h:140px;margin-left:-14px}.bubble{padding:16px 18px;margin-bottom:16px}.bubble p{font-size:1.1875rem}
 }
 @media (prefers-reduced-motion:reduce){.walker.hi i,.trail .here img{animation:none}.walker.hi i{transform:translate(0,-50%)}.sign,.bag button{transition:none}}
+
+/* PROJECT STORIES: chapters on a maple branch, with the demo beside them */
+.project.wait h3{visibility:hidden}
+.cue{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:18px;font-weight:700;font-size:.9375rem;color:var(--soft)}
+.cue:hover{color:var(--ink)}
+.cue .lf{width:22px;height:22px;color:var(--rust);transition:transform .5s var(--ease)}
+.cue:hover .lf{transform:translateY(4px) rotate(40deg)}
+.tale{position:relative;list-style:none;margin:0;padding:0}
+.tale li{position:relative;padding:0 0 64px 72px}
+.tale li>.lf{position:absolute;left:6px;top:-4px;width:40px;height:40px;color:#C98A1E;transition:color .4s}
+.tale li:nth-of-type(even)>.lf{color:#B4472A}
+.dusk .tale li>.lf,[data-theme="night"] .tale li>.lf{color:#E5A93A}
+.dusk .tale li:nth-of-type(even)>.lf,[data-theme="night"] .tale li:nth-of-type(even)>.lf{color:#E0714E}
+.twig{position:absolute;left:0;top:0;width:52px;overflow:visible;pointer-events:none}
+.twig path{fill:none;stroke:#8A5B3E;stroke-width:4;stroke-linecap:round}
+.dusk .twig path,[data-theme="night"] .twig path{stroke:#A87A5A}
+.tale h4{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100;font-size:clamp(1.5rem,2.6vw,2.125rem);letter-spacing:-.02em;line-height:1.1;margin-bottom:10px;text-wrap:balance}
+.tale p{color:var(--soft);max-width:42ch}
+@media (max-width:980px){.tale li:last-child{padding-bottom:16px}}
+@media (min-width:981px) and (min-height:560px){
+  .project.tale-on{align-items:start;row-gap:0;padding-block:0}
+  .tale-on .info{grid-column:1;grid-row:1;min-height:100svh;padding-block:96px 84px;display:flex;flex-direction:column;justify-content:center}
+  .tale-on .info>.plink,.tale-on .info>.cue{align-self:flex-start}
+  .tale-on .tale{grid-column:1;grid-row:2}
+  .tale-on .side{grid-column:2;grid-row:1/3;position:sticky;top:0;align-self:start}
+  .tale-on .demo{min-height:100svh;justify-content:center;padding-block:84px 24px}
+  .tale-on .side:not(.demo){top:max(92px,calc((100svh - 480px)/2));margin-top:max(92px,calc((100svh - 480px)/2))}
+  .tale-on:nth-of-type(even):has(>.demo)>.info,.tale-on:nth-of-type(even):has(>.demo)>.tale{grid-column:2}
+  .tale-on:nth-of-type(even):has(>.demo)>.side{grid-column:1}
+  .tale li{min-height:82svh;padding:0 0 0 84px;display:grid;align-content:center}
+  .tale li:last-child{min-height:100svh}
+  .tale li>.lf{top:calc(50% - 20px)}
+  /* a phone takes the full height, so its steps stand next to it */
+  .tale-on .demo:has(.phone){flex-direction:row-reverse}
+  .tale-on:nth-of-type(even) .demo:has(.phone){flex-direction:row}
+  .tale-on .demo:has(.phone) .stage{width:auto;flex:1;padding:0}
+  .tale-on .demo:has(.phone) .steps{flex-direction:column;border-radius:26px;align-items:stretch}
+  .tale-on .hint{display:none}
+}
