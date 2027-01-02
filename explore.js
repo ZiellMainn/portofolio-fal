@@ -175,7 +175,7 @@ const sync = () => { if (!root.classList.contains('room3d')) return; const o = 1
   objs.classList.toggle('open', p > .9); const done = p > .9; chapter.classList.toggle('done', done); $('span', chapter).textContent = done ? hint() : NAMES.filter(n => p >= n[0]).pop()[1]; $('b', chapter).style.transform = `scaleX(${p})`; };
 /* walking: keys, the thumb stick, and the button for whatever is in reach */
 let me = null, close = null; const coarse = matchMedia('(pointer:coarse)').matches, stick = $('#stick'), wide = $('#wide');
-const hint = () => close ? $(`[data-obj="${close}"]`).textContent : coarse ? 'Push the stick, or tap where to go' : innerWidth < 560 ? 'Click where to go' : 'Walk with WASD or the arrow keys, or click anything';
+const hint = () => close ? $(`[data-obj="${close}"]`).textContent : coarse ? 'Push the stick, or tap where to go' : innerWidth < 560 ? 'Click where to go' : 'Walk with WASD, click anything, hold right-click to look around';
 const openIt = (id, x, y) => { if (id === 'lamp') return $('#theme').click(); from = [x, y]; location.hash = id; };
 const nearIt = id => { close = id; chapter.classList.toggle('near', !!id); $('button', chapter).textContent = id === 'lamp' ? 'Switch' : id ? 'Open' : 'Skip'; sync(); };
 const KEY = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
@@ -207,7 +207,7 @@ $('[data-obj="lamp"]').onclick = () => $('#theme').click();
 const fallback = () => { stop(); me = null; root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
 if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
-  import('./studio.js?v=5').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+  import('./studio.js?v=6').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
     me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
     await wait(800); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); tree.classList.add('blow'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 
