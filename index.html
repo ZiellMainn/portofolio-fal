@@ -373,7 +373,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css?v=9">
+<link rel="stylesheet" href="explore.css?v=10">
 </head>
 <body>
 <nav aria-label="Main">
@@ -1038,37 +1038,38 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <section class="view page contact" id="contact" data-title="Contact">
   <div class="wrap">
-    <h2 class="reveal">Need a website? Ask me.</h2>
-    <p>I take freelance work. Bring a full brief or only a rough idea, and we can talk it through first. Pick what fits, and WhatsApp opens with the first line already written.</p>
-    <button class="plink toduties" type="button" onclick="document.getElementById('duties').scrollIntoView({behavior:RM?'auto':'smooth'})">See who does what first</button>
+    <div class="langs" role="group" aria-label="Language / Bahasa"><button type="button" lang="en" data-lang="en" aria-pressed="true">English</button><button type="button" lang="id" data-lang="id" aria-pressed="false">Indonesia</button></div>
+    <h2 class="reveal" data-id="Butuh website? Tanya saya.">Need a website? Ask me.</h2>
+    <p data-id="Saya menerima proyek freelance. Bawa rencana lengkap atau baru ide kasar, kita bisa bahas dulu. Pilih yang cocok, lalu WhatsApp terbuka dengan kalimat pertama yang sudah terisi.">I take freelance work. Bring a full brief or only a rough idea, and we can talk it through first. Pick what fits, and WhatsApp opens with the first line already written.</p>
+    <button class="plink toduties" type="button" onclick="document.getElementById('duties').scrollIntoView({behavior:RM?'auto':'smooth'})" data-id="Lihat dulu pembagian tugasnya">See who does what first</button>
     <div class="asks">
-      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20need%20a%20website.%20It%20is%20for%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3>Build my website</h3><p>I design it and build it, for your shop, event, community or school project.</p><b>Start a project</b></a>
-      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20would%20like%20to%20talk%20about%20the%20design%20of%20a%20website.%20It%20is%20for%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3>Help me pick a design</h3><p>Not sure what it should look like? Tell me what it is for and who will use it, and we work out the look together.</p><b>Ask about a design</b></a>
-      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20an%20internship." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3>Join your team</h3><p>I am also open to remote internships in UI/UX, front end or social media design.</p><b>Talk about a role</b></a>
+      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20need%20a%20website.%20It%20is%20for%3A%20" data-wa="Halo Falisha, saya butuh website. Untuk: " target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3 data-id="Buatkan website saya">Build my website</h3><p data-id="Saya yang mendesain dan membangunnya, untuk usaha, acara, komunitas, atau proyek sekolah Anda.">I design it and build it, for your shop, event, community or school project.</p><b data-id="Mulai proyek">Start a project</b></a>
+      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20would%20like%20to%20talk%20about%20the%20design%20of%20a%20website.%20It%20is%20for%3A%20" data-wa="Halo Falisha, saya mau konsultasi desain website. Untuk: " target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3 data-id="Bantu pilih desain">Help me pick a design</h3><p data-id="Belum tahu mau seperti apa? Ceritakan kegunaannya dan siapa yang akan memakainya, lalu kita cari tampilannya bersama.">Not sure what it should look like? Tell me what it is for and who will use it, and we work out the look together.</p><b data-id="Konsultasi desain">Ask about a design</b></a>
+      <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20an%20internship." data-wa="Halo Falisha, saya sudah lihat portofoliomu dan mau membahas soal magang." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3 data-id="Gabung ke tim Anda">Join your team</h3><p data-id="Saya juga terbuka untuk magang jarak jauh di bidang UI/UX, front end, atau desain media sosial.">I am also open to remote internships in UI/UX, front end or social media design.</p><b data-id="Bahas posisinya">Talk about a role</b></a>
     </div>
     <div class="ctas">
-      <button class="btn line magnet" id="copyMail">Copy falishaquinara@gmail.com</button>
+      <button class="btn line magnet" id="copyMail" data-id="Salin falishaquinara@gmail.com">Copy falishaquinara@gmail.com</button>
       <a class="btn line magnet" href="https://github.com/ZiellMainn" target="_blank" rel="noopener">GitHub</a>
       <a class="btn line magnet" href="https://www.linkedin.com/in/falisha-quinara-1430ba364/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
     <section class="duties" id="duties" aria-labelledby="dutiesT">
-      <h3 id="dutiesT">Who does what</h3>
-      <p class="dintro">A website goes well when both of us know our part. This is how we work together, from the first chat to the day it goes live.</p>
-      <div class="cols" aria-hidden="true"><span>My part</span><span>Your part</span></div>
+      <h3 id="dutiesT" data-id="Siapa mengerjakan apa">Who does what</h3>
+      <p class="dintro" data-id="Pembuatan website berjalan lancar kalau kita sama-sama tahu tugasnya. Beginilah cara kita bekerja, dari chat pertama sampai website online.">A website goes well when both of us know our part. This is how we work together, from the first chat to the day it goes live.</p>
+      <div class="cols" aria-hidden="true"><span data-id="Tugas saya">My part</span><span data-id="Tugas Anda">Your part</span></div>
       <ol>
-        <li class="reveal"><h4>Talk</h4><div class="me"><b>My part</b><p>Ask what the website is for and who will use it, then tell you what you need and what you can skip.</p></div><div class="you"><b>Your part</b><p>Tell me what it should do for you. Two or three websites you like help a lot.</p></div></li>
-        <li class="reveal"><h4>Agree</h4><div class="me"><b>My part</b><p>Write down the pages, the price, the deadline and how many rounds of changes are included.</p></div><div class="you"><b>Your part</b><p>Read it and ask about anything unclear. Then confirm in writing and pay the deposit.</p></div></li>
-        <li class="reveal"><h4>Collect</h4><div class="me"><b>My part</b><p>Send you one list of everything I need.</p></div><div class="you"><b>Your part</b><p>Send your logo, photos, text and prices. Only send what you have the right to use.</p></div></li>
-        <li class="reveal"><h4>Design</h4><div class="me"><b>My part</b><p>Show you how it looks on a phone and a laptop before I build it.</p></div><div class="you"><b>Your part</b><p>Put all your feedback in one message, and tell me when the design is approved.</p></div></li>
-        <li class="reveal"><h4>Build</h4><div class="me"><b>My part</b><p>Build the approved design, test it on a phone and a laptop, and send you a link to try.</p></div><div class="you"><b>Your part</b><p>Try it yourself and tell me what is wrong or missing.</p></div></li>
-        <li class="reveal"><h4>Go live</h4><div class="me"><b>My part</b><p>Put it online, hand everything over and show you how to use it.</p></div><div class="you"><b>Your part</b><p>Pay the rest before the handover. Invite me to your accounts, and never send passwords in chat.</p></div></li>
+        <li class="reveal"><h4 data-id="Ngobrol">Talk</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Bertanya website ini untuk apa dan siapa pemakainya, lalu memberi tahu apa yang perlu dan apa yang tidak.">Ask what the website is for and who will use it, then tell you what you need and what you can skip.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Ceritakan kebutuhan Anda. Dua atau tiga contoh website yang Anda suka akan sangat membantu.">Tell me what it should do for you. Two or three websites you like help a lot.</p></div></li>
+        <li class="reveal"><h4 data-id="Sepakat">Agree</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Menuliskan daftar halaman, harga, tenggat, dan berapa kali revisi yang termasuk.">Write down the pages, the price, the deadline and how many rounds of changes are included.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Baca dan tanyakan yang belum jelas. Setelah itu, setujui secara tertulis dan bayar DP.">Read it and ask about anything unclear. Then confirm in writing and pay the deposit.</p></div></li>
+        <li class="reveal"><h4 data-id="Bahan">Collect</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Mengirim satu daftar berisi semua bahan yang saya perlukan.">Send you one list of everything I need.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Kirim logo, foto, teks, dan harga. Kirim hanya yang memang boleh Anda pakai.">Send your logo, photos, text and prices. Only send what you have the right to use.</p></div></li>
+        <li class="reveal"><h4 data-id="Desain">Design</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Menunjukkan tampilannya di HP dan laptop sebelum saya bangun.">Show you how it looks on a phone and a laptop before I build it.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Kumpulkan semua masukan dalam satu pesan, dan beri tahu saya kalau desainnya sudah disetujui.">Put all your feedback in one message, and tell me when the design is approved.</p></div></li>
+        <li class="reveal"><h4 data-id="Bangun">Build</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Membangun desain yang sudah disetujui, mengetesnya di HP dan laptop, lalu mengirim link untuk dicoba.">Build the approved design, test it on a phone and a laptop, and send you a link to try.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Coba sendiri, lalu beri tahu saya apa yang salah atau kurang.">Try it yourself and tell me what is wrong or missing.</p></div></li>
+        <li class="reveal"><h4 data-id="Online">Go live</h4><div class="me"><b data-id="Tugas saya">My part</b><p data-id="Membuat website online, menyerahkan semuanya, dan menunjukkan cara memakainya.">Put it online, hand everything over and show you how to use it.</p></div><div class="you"><b data-id="Tugas Anda">Your part</b><p data-id="Lunasi sisanya sebelum serah terima. Undang saya ke akun Anda, dan jangan pernah mengirim kata sandi lewat chat.">Pay the rest before the handover. Invite me to your accounts, and never send passwords in chat.</p></div></li>
       </ol>
       <dl>
-        <div><dt>Yours to keep</dt><dd>The domain, the accounts and your content are in your name. Once it is paid in full, the website files are yours too.</dd></div>
-        <div><dt>Paid separately</dt><dd>The domain, and hosting or a database if you need a paid plan. I tell you the cost before you agree to anything.</dd></div>
-        <div><dt>What changes the plan</dt><dd>Late content, late feedback, or new requests after the design is approved. I tell you the new date and price before I continue.</dd></div>
+        <div><dt data-id="Jadi milik Anda">Yours to keep</dt><dd data-id="Domain, akun, dan isi website atas nama Anda. Setelah lunas, file website juga menjadi milik Anda.">The domain, the accounts and your content are in your name. Once it is paid in full, the website files are yours too.</dd></div>
+        <div><dt data-id="Dibayar terpisah">Paid separately</dt><dd data-id="Domain, serta hosting atau database kalau perlu paket berbayar. Saya beri tahu biayanya sebelum Anda menyetujui apa pun.">The domain, and hosting or a database if you need a paid plan. I tell you the cost before you agree to anything.</dd></div>
+        <div><dt data-id="Yang mengubah rencana">What changes the plan</dt><dd data-id="Bahan atau masukan yang terlambat, atau permintaan baru setelah desain disetujui. Saya beri tahu tanggal dan harga barunya sebelum lanjut.">Late content, late feedback, or new requests after the design is approved. I tell you the new date and price before I continue.</dd></div>
       </dl>
-      <a class="btn fill" href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20read%20how%20you%20work%20and%20I%20would%20like%20to%20start.%20My%20website%20is%20for%3A%20" target="_blank" rel="noopener">Sounds good, let's talk</a>
+      <a class="btn fill" href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20read%20how%20you%20work%20and%20I%20would%20like%20to%20start.%20My%20website%20is%20for%3A%20" data-wa="Halo Falisha, saya sudah baca cara kerjanya dan mau mulai. Website saya untuk: " target="_blank" rel="noopener" data-id="Cocok, ayo mulai">Sounds good, let's talk</a>
     </section>
   </div>
 </section>
@@ -1179,7 +1180,12 @@ const GALLERY={
 })();
 
 /* copy email */
-document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent='Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+/* the contact page also speaks Indonesian: on a browser set to it, or by choice */
+{const page=document.getElementById('contact'),texts=[...page.querySelectorAll('[data-id]')].map(e=>[e,e.textContent,e.dataset.id]),chats=[...page.querySelectorAll('[data-wa]')].map(e=>[e,e.href,e.href.split('?')[0]+'?text='+encodeURIComponent(e.dataset.wa)]),btns=page.querySelectorAll('[data-lang]');
+const speak=l=>{const id=l==='id'?2:1;page.lang=l;for(const t of texts)t[0].textContent=t[id];for(const c of chats)c[0].href=c[id];for(const b of btns)b.setAttribute('aria-pressed',b.dataset.lang===l)};
+let l;try{l=localStorage.getItem('lang')}catch(e){}speak(l||(/^id\b/i.test(navigator.language)?'id':'en'));
+for(const b of btns)b.onclick=()=>{speak(b.dataset.lang);try{localStorage.setItem('lang',b.dataset.lang)}catch(e){}}}
+document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent=document.getElementById('contact').lang==='id'?'Email tersalin':'Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
 <script src="story.js?v=2"></script>
