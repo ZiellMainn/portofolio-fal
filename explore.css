@@ -225,7 +225,9 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
   .nav-links a{display:block;padding:12px 16px;font-size:1.0625rem}
   .hero-in{grid-template-columns:minmax(0,1fr);gap:24px}
   .room3d .hero-in{align-items:start;padding-bottom:0}
-  .room3d .hero-in::before{inset:0 -30px 34%;background:linear-gradient(var(--sheet) 78%,transparent)}
+  .room3d .hero-in::before{display:none}
+  .room3d .pitch{position:relative}
+  .room3d .pitch::before{content:"";position:absolute;z-index:-1;inset:-120px -50vw -36px;background:linear-gradient(var(--sheet) calc(100% - 72px),transparent)}
   .hero-foot{margin-top:18px;gap:18px}
   .hero-foot p{font-size:1rem}
   .hello{margin-bottom:14px}
@@ -252,15 +254,29 @@ html:not(.room3d) #room3d,html:not(.room3d) .chapter,html:not(.room3d) #enter,ht
   .place h2{font-size:2rem}.place p{font-size:.9375rem}
   .page{padding-top:110px}
 }
+/* phones: heading stays on three lines, buttons sit above the plan and the bottom bar */
+@media (max-width:560px){
+  .room3d h1{font-size:min(3.5rem,13vw,8.6svh);white-space:nowrap}
+  .room3d .hero-in{padding-top:92px}
+  .room3d .hero-in .more{display:none}
+  .room3d .hero-foot .row{flex-wrap:nowrap;gap:8px}
+  .room3d .hero-foot .btn{padding:13px 16px;white-space:nowrap;font-size:.9375rem}
+}
 @media (min-width:1200px){.room3d .hello{white-space:nowrap}}
 @media (max-height:720px){
   .room3d .hero-in{padding:86px 0 70px}
-  .room3d h1{font-size:clamp(2.5rem,10svh,5rem)}
+  .room3d h1{font-size:clamp(2.5rem,min(10svh,13vw),5rem)}
   .hello{margin-bottom:10px;font-size:.9375rem}
   .room3d .hero-foot{margin-top:12px;gap:14px}
   .room3d .hero-foot p{font-size:.9375rem;line-height:1.5}
   .room3d .hero-foot .btn{padding:12px 20px}
 }
+/* short screens: say less, so nothing ends up under the bottom bar */
+@media (max-height:620px) and (max-width:980px){.room3d .hero-in .uni{display:none}}
+@media (max-height:500px) and (max-width:980px){.room3d .hero-foot p{display:none}}
+@media (min-height:501px) and (max-height:720px) and (max-width:980px){.room3d .hero-in{padding-top:94px}}
+@media (max-height:500px) and (max-width:980px) and (orientation:landscape){.room3d .hello{margin-bottom:2px}.room3d .hero-foot{margin-top:2px}.chapter{left:auto;right:24px;bottom:20px;transform:none}.chapter>i{display:none}}
+@media (max-width:359px){.room3d .hero-foot .btn{padding:12px;font-size:.875rem}}
 @media (prefers-reduced-motion:reduce){.spot{animation:none}}
 /* the demo gets the wide column on whichever side it sits */
 @media (min-width:981px){.project:nth-of-type(even):has(>.demo){grid-template-columns:1.1fr .9fr}}
@@ -324,7 +340,7 @@ img.avatar{object-fit:cover;background:#F2C879}
 /* away from the room, the name turns into the way back */
 .logo{min-height:44px}.logo b{display:none}.logo i{font-style:normal}
 @media (max-width:359px),(min-width:981px) and (max-width:1120px){.logo i{display:none}}
-.away .logo>svg,.away .logo>span{display:none}
+.away .logo>img,.away .logo>span{display:none}
 .away .logo b{display:flex;align-items:center;gap:10px;font:700 1rem var(--sans);letter-spacing:0;white-space:nowrap}
 .away .logo b svg{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--ink);color:var(--paper);transition:transform .2s}
 .away .logo{margin-left:-10px}.away .logo:hover b svg{transform:translateX(-3px)}
