@@ -1,7 +1,7 @@
 /* Order page: a client types the code from me and sees how far their website is.
    The list lives in my Google Sheet; its script answers with that one order only. */
 (() => {
-const SHEET = '';
+const SHEET = 'https://script.google.com/macros/s/AKfycbwbsHsWcqDdUIAt3yi0dPPoUV0t-3F0QMjz9g2Kh-E5Haiy5XoMfTsM7zKqkyagxDUwiQ/exec';
 const SAMPLE = { code: 'FAL-CONTOH', stage: 4, turn: 'client', link: '', updated: '2027-01-02',
   en: { project: 'Website for a sample shop', now: 'Revision 1 of 2: a new colour for the buttons', tasks: [[1, 'Send the logo and the photos'], [1, 'Approve the design'], [0, 'Try the preview and send your feedback']] },
   id: { project: 'Website toko contoh', now: 'Revisi 1 dari 2: mengganti warna tombol', tasks: [[1, 'Kirim logo dan foto'], [1, 'Setujui desain'], [0, 'Coba tampilannya dan kirim masukan']] } };
