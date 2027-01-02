@@ -373,7 +373,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="explore.css?v=10">
+<link rel="stylesheet" href="explore.css?v=11">
 </head>
 <body>
 <nav aria-label="Main">
@@ -1042,6 +1042,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <h2 class="reveal" data-id="Butuh website? Tanya saya.">Need a website? Ask me.</h2>
     <p data-id="Saya menerima proyek freelance. Bawa rencana lengkap atau baru ide kasar, kita bisa bahas dulu. Pilih yang cocok, lalu WhatsApp terbuka dengan kalimat pertama yang sudah terisi.">I take freelance work. Bring a full brief or only a rough idea, and we can talk it through first. Pick what fits, and WhatsApp opens with the first line already written.</p>
     <button class="plink toduties" type="button" onclick="document.getElementById('duties').scrollIntoView({behavior:RM?'auto':'smooth'})" data-id="Lihat dulu pembagian tugasnya">See who does what first</button>
+    <a class="plink toduties" id="toOrder" href="#order" data-id="Cek pesanan saya" hidden>Check my order</a>
     <div class="asks">
       <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20need%20a%20website.%20It%20is%20for%3A%20" data-wa="Halo Falisha, saya butuh website. Untuk: " target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3 data-id="Buatkan website saya">Build my website</h3><p data-id="Saya yang mendesain dan membangunnya, untuk usaha, acara, komunitas, atau proyek sekolah Anda.">I design it and build it, for your shop, event, community or school project.</p><b data-id="Mulai proyek">Start a project</b></a>
       <a href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20would%20like%20to%20talk%20about%20the%20design%20of%20a%20website.%20It%20is%20for%3A%20" data-wa="Halo Falisha, saya mau konsultasi desain website. Untuk: " target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#maple"/></svg><h3 data-id="Bantu pilih desain">Help me pick a design</h3><p data-id="Belum tahu mau seperti apa? Ceritakan kegunaannya dan siapa yang akan memakainya, lalu kita cari tampilannya bersama.">Not sure what it should look like? Tell me what it is for and who will use it, and we work out the look together.</p><b data-id="Konsultasi desain">Ask about a design</b></a>
@@ -1071,6 +1072,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </dl>
       <a class="btn fill" href="https://wa.me/6281229546788?text=Hi%20Falisha%2C%20I%20read%20how%20you%20work%20and%20I%20would%20like%20to%20start.%20My%20website%20is%20for%3A%20" data-wa="Halo Falisha, saya sudah baca cara kerjanya dan mau mulai. Website saya untuk: " target="_blank" rel="noopener" data-id="Cocok, ayo mulai">Sounds good, let's talk</a>
     </section>
+  </div>
+</section>
+
+<section class="view page contact order" id="order" data-title="Order">
+  <div class="wrap">
+    <div class="langs" role="group" aria-label="Language / Bahasa"><button type="button" lang="en" data-lang="en" aria-pressed="true">English</button><button type="button" lang="id" data-lang="id" aria-pressed="false">Indonesia</button></div>
+    <h2 data-id="Sampai mana website saya?">How far is my website?</h2>
+    <p data-id="Masukkan kode pesanan yang saya kirim setelah DP diterima. Anda bisa melihat tahapnya, giliran siapa, dan mencoba tampilannya.">Type the order code I sent you after the deposit. You will see the stage, whose turn it is, and a link to try the website.</p>
+    <form>
+      <label for="ocode" data-id="Kode pesanan">Order code</label>
+      <div><input id="ocode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="FAL-XXXX-XXXX"><button class="btn fill" data-id="Cek">Check</button></div>
+    </form>
+    <button class="plink" type="button" id="sample" data-id="Belum punya kode? Lihat contohnya">No code yet? See a sample</button>
+    <div id="slip" role="status"></div>
   </div>
 </section>
 </main>
@@ -1180,15 +1195,16 @@ const GALLERY={
 })();
 
 /* copy email */
-/* the contact page also speaks Indonesian: on a browser set to it, or by choice */
-{const page=document.getElementById('contact'),texts=[...page.querySelectorAll('[data-id]')].map(e=>[e,e.textContent,e.dataset.id]),chats=[...page.querySelectorAll('[data-wa]')].map(e=>[e,e.href,e.href.split('?')[0]+'?text='+encodeURIComponent(e.dataset.wa)]),btns=page.querySelectorAll('[data-lang]');
-const speak=l=>{const id=l==='id'?2:1;page.lang=l;for(const t of texts)t[0].textContent=t[id];for(const c of chats)c[0].href=c[id];for(const b of btns)b.setAttribute('aria-pressed',b.dataset.lang===l)};
+/* the contact and order pages also speak Indonesian: on a browser set to it, or by choice */
+{const both=document.querySelectorAll('#contact,#order'),all=q=>[...both].flatMap(p=>[...p.querySelectorAll(q)]),texts=all('[data-id]').map(e=>[e,e.textContent,e.dataset.id]),chats=all('[data-wa]').map(e=>[e,e.href,e.href.split('?')[0]+'?text='+encodeURIComponent(e.dataset.wa)]),btns=all('[data-lang]');
+const speak=l=>{const id=l==='id'?2:1;for(const p of both)p.lang=l;for(const t of texts)t[0].textContent=t[id];for(const c of chats)c[0].href=c[id];for(const b of btns)b.setAttribute('aria-pressed',b.dataset.lang===l)};
 let l;try{l=localStorage.getItem('lang')}catch(e){}speak(l||(/^id\b/i.test(navigator.language)?'id':'en'));
 for(const b of btns)b.onclick=()=>{speak(b.dataset.lang);try{localStorage.setItem('lang',b.dataset.lang)}catch(e){}}}
 document.getElementById('copyMail').onclick=async()=>{const t=document.getElementById('toast');try{await navigator.clipboard.writeText('falishaquinara@gmail.com');t.textContent=document.getElementById('contact').lang==='id'?'Email tersalin':'Email copied'}catch(e){t.textContent='falishaquinara@gmail.com'}t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 </script>
 <script src="story.js?v=2"></script>
-<script src="explore.js?v=9"></script>
+<script src="order.js?v=1"></script>
+<script src="explore.js?v=10"></script>
 </body>
 </html>

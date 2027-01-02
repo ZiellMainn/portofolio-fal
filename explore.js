@@ -37,7 +37,7 @@ const BOOKS = [
 const WORD = { Minecraft: 'Blocks', '3D': '3D', Products: 'Products', Campus: 'Campus' };
 
 /* ---------- pages ---------- */
-const order = ['room', 'shelf', ...BOOKS.map(b => b.id), 'visual', 'about', 'contact'];
+const order = ['room', 'shelf', ...BOOKS.map(b => b.id), 'visual', 'about', 'contact', 'order'];
 const old = { '': 'room', top: 'room', work: 'shelf', process: 'about', me: 'about', experience: 'about', built: 'about', remote: 'about', tools: 'about' };
 const where = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'), id = old[a] || a; return { id: page(id) ? id : 'room', sub: b }; };
 let now = null; const showing = {};
