@@ -81,7 +81,7 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
   /* soft contact shade under the shoes, and dust that each step kicks up */
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), new THREE.MeshBasicMaterial({ map: kit.picture(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(38,18,8,.75)'); g.addColorStop(.45, 'rgba(38,18,8,.35)'); g.addColorStop(1, 'rgba(38,18,8,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = .031; scene.add(shade);
   const PUFF = 24, puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.03, 1), new THREE.MeshLambertMaterial({ color: '#F3DDBB', transparent: true, opacity: .4, depthWrite: false }), PUFF), fly = Array.from({ length: PUFF }, () => ({ t: 1 })), bit = new THREE.Object3D(); puffs.frustumCulled = false; scene.add(puffs); let puff = 0, foot = 0;
-  let x = -1.5, z = 2.3, face = .25, pace = 0, phase = 0, here = 0, time = 0, follow = false, blend = 0, yaw = 0, side = 0, near = null, path = null, left = 0, goal = null, act = null, greet = 0, reach = 0, settled = 0;
+  let x = -1.5, z = 2.3, face = .25, pace = 0, phase = 0, here = 0, time = 0, follow = false, blend = 0, yaw = 0, side = 0, near = null, path = null, left = 0, goal = null, act = null, greet = 0, reach = 0, settled = 0, tilt = 0, swift = 0;
   const stick = { x: 0, y: 0 }, keys = new Set(), at = V(), to = V(), mid = V(), shot = V(), from = V();
   const halt = () => { path = null; goal = null; };
   const send = (point, id = null) => { path = route([x, z], point); let l = 0, a = [x, z]; for (const b of path) { l += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } left = l / 3.2 + .8; goal = id; follow = true; };
@@ -90,8 +90,9 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
   const api = {
     parts: me.parts, root, mark, get blend() { return blend; }, get near() { return near; }, get spot() { return [x, z]; }, get acting() { return !!act; },
     ready: () => here > .9 && !act, stick, keys,
-    look: d => { yaw = clamp(yaw + d, -1.1, 1.1); follow = true; },
-    overview: on => { follow = !on; if (on) halt(); }, get wide() { return !follow; },
+    /* all the way round, up to the beams and down to the floor; swift keeps the camera on the hand */
+    look: (d, t = 0) => { yaw = turnTo(0, yaw + d); tilt = clamp(tilt + t, -.75, .6); swift = 1; follow = true; },
+    overview: on => { follow = !on; yaw = tilt = 0; if (on) halt(); }, get wide() { return !follow; },
     walkTo: (px, pz) => { if (!api.ready()) return; send([px, pz]); mark.position.x = path.at(-1)[0]; mark.position.z = path.at(-1)[1]; mark.material.opacity = 1; },
     /* a second press on the same thing skips the walk */
     visit: id => { if (act || here < .9) return; if (goal === id) return reached(id); send(SPOT[id], id); },
@@ -132,9 +133,13 @@ export function createMe(THREE, kit, scene, things, { onOpen, onNear }) {
       fly.forEach((q, i) => { q.t = Math.min(1, q.t + dt * 1.9); const g = q.t < 1 ? Math.sin(Math.sqrt(q.t) * Math.PI) * q.s : 0; bit.position.set((q.x || 0) + Math.sin(q.a || 0) * q.t * .2, .05 + q.t * .09, (q.z || 0) + Math.cos(q.a || 0) * q.t * .2); bit.scale.setScalar(g); bit.updateMatrix(); puffs.setMatrixAt(i, bit.matrix); }); puffs.instanceMatrix.needsUpdate = true;
 
       /* camera: always from the open side of the room, leaning away from the city and towards the side walls */
-      const tall = aspect < .8, far = tall ? 4.5 : 3.25, lean = (z < .1 && z > -2.6 ? .8 * Math.exp(-x * x / .9) : 0) - .62 * clamp((x - 5) / .9, 0, 1) * clamp((.6 - z) / 1.2, 0, 1) + .62 * clamp((-4.4 - x) / 1.1, 0, 1) * clamp((z + 2.2) / 1, 0, 1) * clamp((2.3 - z) / .7, 0, 1) + .5 * (clamp((x - 4.6) / 1.2, 0, 1) - clamp((-4.4 - x) / 1.2, 0, 1)) * clamp((z - 1.5) / .9, 0, 1); side += (lean - side) * (1 - Math.exp(-dt * 2.2)); const q = yaw + side;
-      from.set(clamp(x + Math.sin(q) * far, -6.72, 6.72), tall ? 2.25 : 1.95, z + Math.cos(q) * far); const edge = 6.7 - 1.7 * clamp((z - 1.1) / .9, 0, 1); shot.set(clamp(x - Math.sin(q) * .5, -edge, edge), tall ? .72 : .92, z - Math.cos(q) * .5); const k = 1 - Math.exp(-dt * 5); if (blend < .01) { at.copy(from); to.copy(shot); } else { at.lerp(from, k); to.lerp(shot, k); }
+      const tall = aspect < .8, far = tall ? 4.5 : 3.25, lean = (z < .1 && z > -2.6 ? .8 * Math.exp(-x * x / .9) : 0) - .62 * clamp((x - 5) / .9, 0, 1) * clamp((.6 - z) / 1.2, 0, 1) + .62 * clamp((-4.4 - x) / 1.1, 0, 1) * clamp((z + 2.2) / 1, 0, 1) * clamp((2.3 - z) / .7, 0, 1) + .5 * (clamp((x - 4.6) / 1.2, 0, 1) - clamp((-4.4 - x) / 1.2, 0, 1)) * clamp((z - 1.5) / .9, 0, 1); side += (lean * Math.max(0, Math.cos(yaw)) - side) * (1 - Math.exp(-dt * 2.2)); const q = yaw + side;
+      /* tilting swings the camera over or under; once it is near the floor, only the gaze goes up */
+      const eye = tall ? .72 : .92, rise = (tall ? 2.25 : 1.95) - eye, arm = Math.hypot(far + .5, rise), low = Math.asin((.4 - eye) / arm), raw = Math.atan2(rise, far + .5) + tilt, dip = Math.max(low, raw), back = tilt ? arm * Math.cos(dip) - .5 : far;
+      const bx = clamp(x + Math.sin(q) * back, -6.72, 6.72), gate = z < -3.4 || (Math.abs(x) < 1.2 && Math.abs(bx) < 1.2); from.set(bx, tilt ? eye + arm * Math.sin(dip) : eye + rise, Math.max(z + Math.cos(q) * back, gate ? -4.8 : -3.3)); const edge = 6.7 - 1.7 * clamp((z - 1.1) / .9, 0, 1); shot.set(clamp(x - Math.sin(q) * .5, -edge, edge), from.y - Math.tan(dip) * ((tilt || Math.cos(yaw) < .4 ? Math.hypot(from.x - x, from.z - z) : back) + .5) + Math.tan(dip - raw) * arm, z - Math.cos(q) * .5); swift = Math.max(0, swift - dt * 2); const k = 1 - Math.exp(-dt * (5 + swift * 15)); if (blend < .01) { at.copy(from); to.copy(shot); } else { at.lerp(from, k); to.lerp(shot, k); }
       blend += ((follow && here > .9 ? 1 : 0) - blend) * (1 - Math.exp(-dt * 2.6)); if (blend > .999) blend = 1; if (blend < .001) blend = 0;
+      /* with a wall right behind, look through my own eyes instead of the back of my head */
+      if (blend > .9 && !act && Math.hypot(at.x - x, at.z - z) < .8) root.visible = false;
       return { at, to };
     },
     /* the lean-in is laid over whatever the camera was doing */

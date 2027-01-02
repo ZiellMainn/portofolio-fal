@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { createMe } from './walk.js?v=4';
+import { createMe } from './walk.js?v=5';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -205,6 +205,9 @@ export async function start({ progress, onLost, onStep, onOpen, onNear }) {
   /* outside: a veranda, a small maple garden, and hills behind it */
   const sky = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, fog: false }), hill = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, fog: false }), far = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, fog: false });
   const outside = own(group(scene, 0, 0, -HZ)), garden = own(group(scene, 0, 0, -HZ)); const put = (geo, m, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(0, y, z); outside.add(o); }; { const g = new THREE.PlaneGeometry(44, 15, 1, 6), p = g.attributes.position; g.setAttribute('color', new THREE.Float32BufferAttribute([...Array(p.count)].flatMap((_, i) => { const t = step(-5, 3.5, p.getY(i)); return [1 - t * .2, .9 - t * .03, .74 + t * .2]; }), 3)); sky.vertexColors = true; put(g, sky, 6, -13); }
+  /* the other three sides, for when I turn round: the same sky and hills in a ring, left out of the whole-room view */
+  const round = group(outside, 0, 0, HZ), ring = (r, top, m, order) => { const g = new THREE.CylinderGeometry(r, r, 1, 96, 6, true, .92 - Math.PI, Math.PI * 2 - 1.84).scale(-1, 1, 1), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const k = p.getY(i) + .5, t = step(.1, .75, k); p.setY(i, -.3 + k * (top(Math.atan2(p.getX(i), p.getZ(i))) + .3)); c.push(1 - t * .2, .9 - t * .03, .74 + t * .2); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const o = new THREE.Mesh(g, m); o.renderOrder = order; round.add(o); };
+  ring(27, () => 15, sky, -3); ring(24, a => 3.6 + Math.sin(a * 3 + 1) * 1.3 + Math.sin(a * 7) * .35, far, -2); ring(20, a => 1.7 + Math.sin(a * 4 + 2) * .7 + Math.sin(a * 9 + 1) * .2, hill, -1);
   { const line = (w, h, f) => { const r = new THREE.Shape(shape([[-22, -1]])); for (let i = 0; i <= 88; i++) r.lineTo(-22 + i * .5, f(-22 + i * .5) * h); r.lineTo(22, -1); put(new THREE.ShapeGeometry(r), w, 0, h > 3 ? -12.8 : -12.4); }; line(far, 3.9, x => Math.max(.3, 1 - Math.pow(Math.abs(x - 1.2) / 7, .8)) + noise(x + 40, 5, 256) * .05); line(hill, 1.9, x => .55 + noise(x * .28 + 30, 3, 256) * .7); }
   const leafShape = new THREE.Shape(shape(mapleAt(.0052).map(([x, y]) => [x, -y])));
   const leafGeo = new THREE.ShapeGeometry(leafShape), dummy = new THREE.Object3D(), cols = ['#B4472A', '#D99A2B', '#C9772F', '#8B2F2F'].map(c => new THREE.Color(c));
@@ -413,6 +416,10 @@ export async function start({ progress, onLost, onStep, onOpen, onNear }) {
   stage.addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (!e.buttons) drag = null; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; dragged += Math.abs(d); if (shown > .88) { if (me.wide) panTo = clamp(panTo - d / W * (small.matches ? 2.4 : 1.6), -1, 1); else me.look(-d / W * 2.4); } } else if (e.target === canvas) heat(pick(e)); });
   /* only the main button: a right-click menu swallows the release, and the drag would never end */
   canvas.addEventListener('contextmenu', e => { e.preventDefault(); drag = null; }); canvas.addEventListener('pointerdown', e => { if (e.button) return; drag = e.clientX; dragged = 0; canvas.setPointerCapture(e.pointerId); }); for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => drag = null);
+  /* hold the right button to look around; the menu stays away unless it was a plain right click on a label */
+  let looking = null; stage.addEventListener('mousedown', e => { if (e.button !== 2 || shown < .88 || !me.ready()) return; looking = { x: e.clientX, y: e.clientY, far: 0 }; });
+  addEventListener('mousemove', e => { if (!looking) return; if (!(e.buttons & 2)) { looking = null; canvas.style.cursor = ''; return; } const dx = e.clientX - looking.x, dy = e.clientY - looking.y; looking.x = e.clientX; looking.y = e.clientY; looking.far += Math.abs(dx) + Math.abs(dy); if (looking.far > 4 && me.ready()) { canvas.style.cursor = 'grabbing'; me.look(-dx * .005, dy * .004); } });
+  addEventListener('contextmenu', e => { if (looking?.far > 4) e.preventDefault(); looking = null; canvas.style.cursor = ''; });
   canvas.addEventListener('pointerleave', () => { if (drag === null) heat(me.near); });
   /* click a thing and I walk over and open it, click the floor and I just walk there */
   const flat = new THREE.Plane(V(0, 1, 0), 0); canvas.addEventListener('click', e => { if (dragged > 8 || shown < .88) return; const id = pick(e); if (id) return me.visit(id); if (ray.ray.intersectPlane(flat, hitAt) && Math.abs(hitAt.x) < HX && hitAt.z < HZ && hitAt.z > -HZ - 1.2) me.walkTo(hitAt.x, hitAt.z); });
@@ -430,7 +437,7 @@ export async function start({ progress, onLost, onStep, onOpen, onNear }) {
     if (!W) return; time += dt; U.uTime.value = time; shown += (progress() - shown) * (1 - Math.exp(-dt * 9)); if (Math.abs(progress() - shown) < .0004) shown = progress(); night += (isNight() - night) * (1 - Math.exp(-dt * 4)); pan += (panTo - pan) * (1 - Math.exp(-dt * 6));
     const p = shown, fold = step(.16, .46, p), colour = step(.42, .78, p), solid = step(.1, .24, p);
     back.rotation.x = -(1 - fold) * Math.PI / 2; left.rotation.z = (1 - fold) * Math.PI / 2; right.rotation.z = -(1 - fold) * Math.PI / 2; for (const s of shell) s.position.y = (1 - fold) * -.04; for (const s of shell) s.visible = p > .1; floor.visible = p > .1; room.visible = p > .02;
-    room.scale.y = Math.max(.002, step(.24, .5, p)); pendant.visible = p > .4; pendant.position.y = (1 - step(.4, .58, p)) * 2; deskTop.visible = p < .75; gobo.visible = p < .3; outside.visible = p > .7; garden.visible = p > .44; garden.scale.y = Math.max(.002, step(.44, .64, p));
+    room.scale.y = Math.max(.002, step(.24, .5, p)); pendant.visible = p > .4; pendant.position.y = (1 - step(.4, .58, p)) * 2; deskTop.visible = p < .75; gobo.visible = p < .3; outside.visible = p > .7; round.visible = me.blend > .6; garden.visible = p > .44; garden.scale.y = Math.max(.002, step(.44, .64, p));
     U.uSweep.value = -8.6 + colour * 19; mixc(U.uClay.value, 'clay'); for (const m of mats) { m.opacity = solid; const t = solid < 1; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } }
     mixc(ink.color, 'line'); ink.opacity = (small.matches ? .5 : .8) * (1 - colour) + .02; ink.visible = colour < .98;
     mixc(PU.uPaper.value, 'paper'); mixc(PU.uInk.value, 'ink'); mixc(PU.uRed.value, 'red'); mixc(scene.background, 'bg'); under.material.color.copy(scene.background); scene.fog.color.copy(scene.background);

@@ -43,7 +43,7 @@ const leaf = '<svg class="lf" viewBox="0 0 32 32" aria-hidden="true"><use href="
 for (const id in TALES) {
   const v = document.getElementById(id), side = v.lastElementChild, ol = document.createElement('ol');
   ol.className = 'tale'; ol.setAttribute('aria-label', 'The story, in order');
-  ol.innerHTML = '<svg class="twig" aria-hidden="true"><path/></svg>' + TALES[id].map(([t, p]) => `<li>${leaf}<div><h4>${t}</h4><p>${p}</p></div></li>`).join('') + `<li>${leaf}<div><h4>What I learned</h4><p data-learned="${id}"></p></div></li>`;
+  ol.innerHTML = '<svg class="twig" aria-hidden="true"><path/></svg>' + TALES[id].map(([t, p]) => `<li>${leaf}<div><h4>${t}</h4><p>${p}</p></div></li>`).join('') + `<li>${leaf}<div><h4>What I learned</h4><p data-learned="${id}"></p><a class="plink" href="#contact">Want a website too? Ask me</a></div></li>`;
   const cue = document.createElement('button'); cue.className = 'cue'; cue.innerHTML = `${leaf}Scroll for the story`;
   cue.onclick = () => (wide.matches ? $('li', ol) : side).scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'center' });
   side.classList.add('side'); $('.info', v).append(cue); v.append(ol); v.classList.add('tale-on');
