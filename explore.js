@@ -209,7 +209,7 @@ $('[data-obj="lamp"]').onclick = () => $('#theme').click();
 const fallback = () => { stop(); me = null; root.classList.remove('room3d', 'ready', 'busy'); intro.removeAttribute('style'); $$('#objs>*').forEach(a => a.removeAttribute('style')); };
 sync();
 if (root.classList.contains('room3d')) { let begun = false; showing.room = () => { if (begun) return me?.back(); begun = true; let slow = setTimeout(fallback, 20000); const meal = setInterval(feed, 130), nibble = setInterval(() => target < 4 && target++, 450);
-  import('./studio.js?v=7').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
+  import('./studio.js?v=8').then(async m => { if (!root.classList.contains('room3d')) return; clearTimeout(slow); slow = setTimeout(fallback, 20000); clearInterval(nibble);
     me = await m.start({ progress: () => p, onLost: fallback, onOpen: openIt, onNear: nearIt, onStep: k => target = Math.max(target, 4 + Math.floor(k * 4)) }); clearTimeout(slow); target = 8; while (fed < 8) await wait(50);
     await wait(800); clearInterval(meal); clearTimeout(poked); poked = 0; talk(); tree.classList.add('blow'); root.classList.add('ready'); await wait(900); root.classList.remove('busy'); }).catch(e => { clearTimeout(slow); clearInterval(meal); clearInterval(nibble); console.warn('3D studio unavailable, showing the drawing', e); fallback(); }); }; }
 
