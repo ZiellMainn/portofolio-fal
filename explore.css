@@ -466,3 +466,31 @@ img.avatar{object-fit:cover;background:#F2C879}
 .asks b{margin-top:auto;padding-top:8px;color:var(--rust)}
 [data-theme="night"] .asks b{color:#F09A7C}
 @media (max-width:980px){.asks{grid-template-columns:1fr;gap:12px}.asks a{padding:20px 22px}}
+
+/* CONTACT: my part and the client's part, stage by stage */
+.toduties{margin:-14px 0 34px}
+.duties{text-align:left;margin-top:110px;padding:0;scroll-margin-top:120px}
+.duties h3{font-size:clamp(2rem,4.4vw,3.4rem);margin:0 0 14px}
+.contact .duties .dintro{margin:0 0 40px;max-width:56ch}
+.duties ol{list-style:none;counter-reset:d;margin:0;padding:0}
+.duties li,.duties .cols{display:grid;grid-template-columns:210px 1fr 1fr;gap:12px}
+.duties li{counter-increment:d;margin-bottom:12px}
+.duties .cols{margin-bottom:12px;font-weight:700}
+.duties .cols span{padding-left:24px}.duties .cols span:first-child{grid-column:2}
+.duties h4{font-size:1.5rem;margin:0;padding:20px 0;border-top:1px solid var(--line);display:flex;gap:14px}
+.duties h4::before{content:counter(d);color:var(--rust);min-width:1ch}
+.duties li>div{padding:20px 24px;border-radius:20px;border:1px solid var(--line)}
+.duties .me{background:var(--paper)}
+.duties .you{background:color-mix(in srgb,var(--mustard) 20%,var(--bg))}
+.duties li b{display:none}
+.contact .duties li p{margin:0;color:var(--ink);font-size:1rem;max-width:none}
+.duties dl{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:56px 0 44px}
+.duties dt{font-weight:700;font-size:1.125rem;margin-bottom:8px}
+.duties dd{margin:0;color:var(--soft)}
+@media (max-width:980px){
+  .duties{margin-top:72px}.duties .cols{display:none}
+  .duties li{grid-template-columns:1fr;gap:8px;margin-bottom:26px}
+  .duties h4{padding:14px 0 6px}.duties li>div{padding:16px 20px}
+  .duties li b{display:block;margin-bottom:4px;font-size:.9375rem}
+  .duties dl{grid-template-columns:1fr;gap:24px;margin:40px 0 32px}
+}
